@@ -71,6 +71,25 @@ main{max-width:920px;margin:0 auto;padding:16px 16px 80px;display:flex;flex-dire
 .zsm-divider{border:none;border-top:1px dashed var(--border);margin:5px 0}
 .zsm-total{font-weight:700;font-size:13px}
 .zsm-val{font-family:var(--mono);font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1px 8px;min-width:28px;text-align:center}
+.cbs-panel{display:none;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+.cbs-panel.open{display:grid}
+.cbs-wrap{background:var(--surface);border-bottom:1px solid var(--border)}
+.cbs-head{cursor:pointer;user-select:none;padding:8px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600}
+.cbs-head:hover{background:var(--bg)}
+.cbs-head-sum{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--text-m);font-weight:400}
+.cbs-arrow{font-size:10px;color:var(--text-m);transition:transform .2s}
+.cbs-arrow.open{transform:rotate(180deg)}
+.cbs-col{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+.cbs-row-click{cursor:pointer;user-select:none}
+.cbs-row-click:hover{opacity:.75}
+.cbs-mini-arrow{font-size:9px;margin-left:4px;display:inline-block;transition:transform .2s}
+.cbs-mini-arrow.open{transform:rotate(180deg)}
+.cbs-sub-panel{display:none;margin:2px 0 6px 4px;padding-left:8px;border-left:2px solid var(--border)}
+.cbs-sub-panel.open{display:block}
+.cbs-sub-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--text-m);padding:1px 0;font-family:var(--mono)}
+.cbs-title{font-size:11px;font-weight:700;color:var(--text-m);margin-bottom:4px;letter-spacing:.02em}
+.cbs-row{display:flex;justify-content:space-between;align-items:center;padding:2px 0;font-size:12px}
+.cbs-val{font-family:var(--mono);font-size:12px;font-weight:600;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1px 8px;min-width:28px;text-align:center}
 .col-head{display:grid;grid-template-columns:120px 1fr 90px 115px 110px 38px 38px 38px 38px;padding:5px 14px;gap:8px;background:var(--bg);border-bottom:1px solid var(--border)}
 .col-head span{font-size:10px;color:var(--text-m);text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono)}
 .order-row{display:grid;grid-template-columns:120px 1fr 90px 115px 110px 38px 38px 38px 38px;grid-template-rows:auto;align-items:center;padding:10px 14px;gap:8px;border-bottom:1px solid var(--border);transition:background .1s}
@@ -541,6 +560,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 <!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
   <div class="round-full-banner round-full-float" id="roundFullFloat"></div>
+  <div id="coatBagStats"></div>
   <div class="filter-bar">
     <span class="filter-label">กรอง:</span>
     <button class="chip active" onclick="setFilter('all',this)">ทั้งหมด</button>
@@ -1019,6 +1039,196 @@ function updateRoundFullFloat(){
   else { el.textContent = ''; el.classList.remove('show'); }
 }
 
+// ════════ สถิติ เคลือบ / ถุง ════════
+let cbsExpanded=false;
+function parseCoatBagStats(orders){
+  const coat={};   // ชื่อเคลือบ -> จำนวนแผ่นรวม
+  const bag={};    // ชื่อถุง/ซอง -> จำนวนซอง
+  const bagDetail={}; // ชื่อถุง/ซอง -> [{id, qty}] รายออเดอร์ที่เลือกแบบนี้
+  const photocard={}; // '1 ด้าน' / '2 ด้าน' -> จำนวนใบ
+  const pcDetail={};
+  const idPhoto={};   // 'รูปติดบัตร N นิ้ว' -> จำนวนใบ
+  const idPhotoDetail={};
+  let memoQty=0;    // จำนวนก้อน
+  let keychainQty=0;// จำนวนชิ้น (รวมทุกแบบ)
+  const memoDetail=[];
+  const keychainDetail=[];
+  orders.forEach(o=>{
+    const text=(o.detail||'').replace(/\\n/g,'\n');
+    const lines=text.split('\n');
+
+    // รวมจำนวนเซ็ตทั้งหมดในออเดอร์นี้ก่อน (1 เซ็ต = 1 ถุง)
+    let totalSetQty=0;
+    const setHeadAll=text.match(/เซ็ตที่\s*\d+\s*\((\d+)\s*เซ็ต\)/g)||[];
+    setHeadAll.forEach(h=>{
+      const n=h.match(/\((\d+)\s*เซ็ต\)/);
+      if(n) totalSetQty+=parseInt(n[1])||0;
+    });
+    const bagMultiplier = totalSetQty>0 ? totalSetQty : 1;
+
+    let setQty=null; // จำนวนเซ็ตล่าสุดที่เจอ (สำหรับ x.../เซ็ต ของแต่ละบรรทัดเคลือบ)
+    lines.forEach(line=>{
+      const setHead=line.match(/เซ็ตที่\s*\d+\s*\((\d+)\s*เซ็ต\)/);
+      if(setHead){ setQty=parseInt(setHead[1])||null; return; }
+
+      // --- รูปติดบัตร (ขนาดมิติเดียว "N นิ้ว" ตัวจับ WxH ปกติจับไม่ได้) — เช็คก่อน กันปนกับยอดเคลือบ ---
+      const idM=line.match(/รูปติดบัตร\s*(\d+(?:\.\d+)?)\s*นิ้ว[^\n]*?x\s*(\d+)/i);
+      if(idM){
+        const label='รูปติดบัตร '+idM[1]+' นิ้ว';
+        const qty=parseInt(idM[2])||0;
+        idPhoto[label]=(idPhoto[label]||0)+qty;
+        if(!idPhotoDetail[label]) idPhotoDetail[label]=[];
+        idPhotoDetail[label].push({id:o.id||'?',qty});
+        return;
+      }
+
+      // --- Photocard (1 ด้าน / 2 ด้าน) — เช็คก่อน เพื่อไม่ให้ "เคลือบ..." ในบรรทัดนี้ไปปนกับยอดแผ่นเคลือบสติ๊กเกอร์ ---
+      const pcM=line.match(/Photocard\s*([12])\s*ด้าน[^\n]*?x\s*(\d+)/i);
+      if(pcM){
+        const key=pcM[1]+' ด้าน';
+        const qty=parseInt(pcM[2])||0;
+        photocard[key]=(photocard[key]||0)+qty;
+        if(!pcDetail[key]) pcDetail[key]=[];
+        pcDetail[key].push({id:o.id||'?',qty});
+        return;
+      }
+
+      // --- พวงกุญแจ (รวมไดคัท+รูปภาพเป็นยอดเดียว) — เช็คก่อนเช่นกัน ---
+      const kM=line.match(/พวงกุญแจ[^\n]*?x\s*(\d+)/);
+      if(kM){
+        const qty=parseInt(kM[1])||0;
+        keychainQty+=qty;
+        keychainDetail.push({id:o.id||'?',qty});
+        return;
+      }
+
+      // --- Memo Pad (นับเป็นก้อน) ---
+      const memoM=line.match(/Memo\s*Pad[^\n]*?x\s*(\d+)\s*ก้อน/i);
+      if(memoM){
+        const qty=parseInt(memoM[1])||0;
+        memoQty+=qty;
+        memoDetail.push({id:o.id||'?',qty});
+        return;
+      }
+
+      // --- เคลือบ (สติ๊กเกอร์/ไดคัท เท่านั้น) ---
+      (typeof COATS!=='undefined'?COATS:[]).forEach(name=>{
+        const idx=line.indexOf(name);
+        if(idx===-1) return;
+        const rest=line.slice(idx+name.length);
+        const qm=rest.match(/^\s*x\s*(\d+)\s*(\/\s*เซ็ต)?/);
+        if(!qm) return;
+        let qty=parseInt(qm[1])||0;
+        if(qm[2] && setQty) qty*=setQty;
+        coat[name]=(coat[name]||0)+qty;
+      });
+
+      // --- ถุง / ซอง (1 เซ็ต = 1 ถุง) ---
+      const bagM=line.match(/^\s*(?:ถุง|ซอง)\s*:\s*([^(]+)/);
+      if(bagM){
+        const bname=bagM[1].trim();
+        if(bname){
+          bag[bname]=(bag[bname]||0)+bagMultiplier;
+          if(!bagDetail[bname]) bagDetail[bname]=[];
+          bagDetail[bname].push({id:o.id||'?',qty:bagMultiplier});
+        }
+      }
+    });
+  });
+
+  // งานอัดรูป: ใช้ตัวจับขนาดเดิมที่มีอยู่แล้ว (parsePhotoCounts) รวมทุกออเดอร์
+  const photoBySize={};
+  const photoDetail={};
+  orders.forEach(o=>{
+    const sizes=parsePhotoCounts(o.detail||'');
+    Object.entries(sizes).forEach(([k,v])=>{
+      photoBySize[k]=(photoBySize[k]||0)+v;
+      if(!photoDetail[k]) photoDetail[k]=[];
+      photoDetail[k].push({id:o.id||'?',qty:v});
+    });
+  });
+
+  return {coat,bag,bagDetail,photocard,pcDetail,idPhoto,idPhotoDetail,memoQty,memoDetail,keychainQty,keychainDetail,photoBySize,photoDetail};
+}
+
+function cbsClickableRow(key,label,qty,unit,details){
+  const rows=(details||[]).slice().sort((a,b)=>b.qty-a.qty)
+    .map(d=>`<div class="cbs-sub-row"><span>${d.id}</span><span>${d.qty} ${unit}</span></div>`).join('');
+  return `<div class="cbs-row cbs-row-click" onclick="toggleCbsDetail('${key}')">
+      <span>${label}</span>
+      <span class="cbs-val">${qty} ${unit} <span class="cbs-mini-arrow" id="cbsArrow-${key}">▼</span></span>
+    </div>
+    <div class="cbs-sub-panel" id="cbsDetail-${key}">${rows}</div>`;
+}
+
+function toggleCbsDetail(key){
+  const panel=document.getElementById('cbsDetail-'+key);
+  const arrow=document.getElementById('cbsArrow-'+key);
+  if(!panel) return;
+  const open=panel.classList.toggle('open');
+  if(arrow) arrow.classList.toggle('open',open);
+}
+
+function coatBagStatsHTML(orders){
+  const {coat,bag,bagDetail,photocard,pcDetail,idPhoto,idPhotoDetail,memoQty,memoDetail,keychainQty,keychainDetail,photoBySize,photoDetail}=parseCoatBagStats(orders);
+  const coatEntries=Object.entries(coat).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const bagEntries=Object.entries(bag).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const pcEntries=Object.entries(photocard).filter(([,v])=>v>0).sort((a,b)=>a[0].localeCompare(b[0]));
+  const idEntries=Object.entries(idPhoto).filter(([,v])=>v>0).sort((a,b)=>a[0].localeCompare(b[0]));
+  const photoEntries=Object.entries(photoBySize).filter(([,v])=>v>0)
+    .sort((a,b)=>{
+      const [aw,ah]=a[0].split('x').map(Number);
+      const [bw,bh]=b[0].split('x').map(Number);
+      return (aw*ah)-(bw*bh);
+    });
+  const hasAny = coatEntries.length||bagEntries.length||pcEntries.length||photoEntries.length||idEntries.length||memoQty>0||keychainQty>0;
+  if(!hasAny) return '';
+
+  const coatHTML=coatEntries.map(([n,v])=>`<div class="cbs-row"><span>${n}</span><span class="cbs-val">${v} แผ่น</span></div>`).join('');
+  const bagHTML=bagEntries.map(([n,v],i)=>cbsClickableRow('bag-'+i,n,v,'ซอง',bagDetail[n])).join('');
+  const photoHTML=photoEntries.map(([sz,qty],i)=>cbsClickableRow('photo-'+i,sz+' นิ้ว',qty,'ใบ',photoDetail[sz])).join('')
+    + idEntries.map(([label,qty],i)=>cbsClickableRow('idphoto-'+i,label,qty,'ใบ',idPhotoDetail[label])).join('');
+  const pcHTML=pcEntries.map(([n,v],i)=>cbsClickableRow('pc-'+i,'Photocard '+n,v,'ใบ',pcDetail[n])).join('');
+  const memoHTML=memoQty>0?cbsClickableRow('memo','Memo Pad',memoQty,'ก้อน',memoDetail):'';
+  const kcHTML=keychainQty>0?cbsClickableRow('kc','พวงกุญแจ',keychainQty,'ชิ้น',keychainDetail):'';
+
+  const totalCoat=coatEntries.reduce((s,[,v])=>s+v,0);
+  const totalBag=bagEntries.reduce((s,[,v])=>s+v,0);
+  const totalPhoto=photoEntries.reduce((s,[,v])=>s+v,0)+idEntries.reduce((s,[,v])=>s+v,0);
+  const totalPC=pcEntries.reduce((s,[,v])=>s+v,0);
+
+  const summaryParts=[];
+  if(totalCoat) summaryParts.push(`🧴 ${totalCoat} แผ่น`);
+  if(totalBag) summaryParts.push(`🛍 ${totalBag} ซอง`);
+  if(totalPhoto) summaryParts.push(`📸 ${totalPhoto} ใบ`);
+  if(totalPC) summaryParts.push(`🃏 ${totalPC} ใบ`);
+  if(memoQty) summaryParts.push(`📝 ${memoQty} ก้อน`);
+  if(keychainQty) summaryParts.push(`🔑 ${keychainQty} ชิ้น`);
+
+  return `<div class="cbs-wrap">
+    <div class="cbs-head" onclick="toggleCoatBagStats()">
+      <span>📊 สถิติสินค้า</span>
+      <span class="cbs-head-sum">${summaryParts.join(' · ')}</span>
+      <span class="cbs-arrow${cbsExpanded?' open':''}" id="cbsArrow">▼</span>
+    </div>
+    <div class="cbs-panel${cbsExpanded?' open':''}" id="cbsPanelBody">
+      ${coatEntries.length?`<div class="cbs-col"><div class="cbs-title">🧴 เคลือบ</div>${coatHTML}</div>`:''}
+      ${bagEntries.length?`<div class="cbs-col"><div class="cbs-title">🛍 ถุง/ซอง (กดดูรายออเดอร์)</div>${bagHTML}</div>`:''}
+      ${(photoEntries.length||idEntries.length)?`<div class="cbs-col"><div class="cbs-title">📸 งานอัดรูป (กดดูรายออเดอร์)</div>${photoHTML}</div>`:''}
+      ${pcEntries.length?`<div class="cbs-col"><div class="cbs-title">🃏 Photocard (กดดูรายออเดอร์)</div>${pcHTML}</div>`:''}
+      ${(memoQty||keychainQty)?`<div class="cbs-col"><div class="cbs-title">📝 อื่นๆ (กดดูรายออเดอร์)</div>${memoHTML}${kcHTML}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function toggleCoatBagStats(){
+  cbsExpanded=!cbsExpanded;
+  const panel=document.getElementById('cbsPanelBody');
+  const arrow=document.getElementById('cbsArrow');
+  if(panel) panel.classList.toggle('open',cbsExpanded);
+  if(arrow) arrow.classList.toggle('open',cbsExpanded);
+}
+
 function renderAll(){
   const today=new Date(); today.setHours(0,0,0,0);
   let orders=[...allOrders];
@@ -1036,6 +1246,8 @@ function renderAll(){
   const lateN=allOrders.filter(o=>isLate(o.date)).length;
 
   updateRoundFullFloat();
+  const cbsEl=document.getElementById('coatBagStats');
+  if(cbsEl) cbsEl.innerHTML=coatBagStatsHTML(orders);
   document.getElementById('main').innerHTML=`
     <div class="stat-row">
       <div class="stat-card"><div class="stat-val">${allOrders.length}</div><div class="stat-lbl">ทั้งหมด</div></div>
@@ -2692,11 +2904,30 @@ function render(){
     var metaLine = [l.meta, l.sheetsInfo].filter(Boolean).join(' • ');
     var perSheetLine = l.perSheet ? ('<div style="font-size:0.95rem;font-weight:700;color:#2f855a;margin-top:2px">📐 จำนวนที่ได้ต่อแผ่น: '+l.perSheet+' '+(l.unit||'ชิ้น')+'</div>') : '';
     var refLine = l.refQty ? ('<div class="meta">📦 จำนวนที่สั่งไว้: '+l.refQty+' '+(l.unit||'ชิ้น')+(bonus ? (' • 🎁 แถม '+bonus+' '+(l.unit||'ชิ้น')) : '')+'</div>') : '';
+    // แก้ไขขนาด/เคลือบได้เฉพาะแถว "Die-cut 100%" เดี่ยวๆ เท่านั้น
+    var dc100M = (l.itemName||'').match(/^Die-cut 100% A4 ขนาด\s*(.*)$/);
+    var stkEditHTML = '';
+    if(dc100M){
+      var curSize = dc100M[1];
+      var sizeOpts = '<option value="">-- เลือกขนาด --</option>' + DC100_SIZES.filter(function(s){ return s !== 'อื่นๆ (ระบุ)'; }).map(function(s){
+        return '<option value="'+escapeHtml(s)+'"'+(s===curSize?' selected':'')+'>'+escapeHtml(s)+'</option>';
+      }).join('');
+      var coatOpts = '<option value="">-- เลือกเคลือบ --</option>' + COATS.map(function(c){
+        return '<option value="'+escapeHtml(c)+'"'+(c===l.meta?' selected':'')+'>'+escapeHtml(c)+'</option>';
+      }).join('');
+      var selStyle = 'font-size:0.78rem;padding:3px 6px;border-radius:6px;border:1px solid #ddd;font-family:inherit';
+      stkEditHTML = '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">'
+        + '<select onchange="updateStkMeta('+i+',\'size\',this.value)" style="'+selStyle+'">'+sizeOpts+'</select>'
+        + '<input type="text" placeholder="กำหนดเอง เช่น 4.5 cm" onkeydown="if(event.key===\'Enter\')updateStkMeta('+i+',\'customSize\',this.value)" onblur="if(this.value)updateStkMeta('+i+',\'customSize\',this.value)" style="'+selStyle+';width:120px">'
+        + '<select onchange="updateStkMeta('+i+',\'coat\',this.value)" style="'+selStyle+'">'+coatOpts+'</select>'
+        + '</div>';
+    }
     return '<div class="label-item">'
       + '<div class="info"><b>'+escapeHtml(l.itemName)+'</b>'
       + '<div class="meta">'+metaLine+'</div>'
       + perSheetLine
       + refLine
+      + stkEditHTML
       + '</div>'
       + '<div class="actions">'
       + '<input type="number" value="'+l.qty+'" min="0" style="width:70px;text-align:center;" onchange="updateQty('+i+',this.value)">'
@@ -2712,6 +2943,44 @@ function updateQty(i, val){
   labels[i].qty = Number(val) || 0;
   save();
   render();
+}
+
+/* แก้ไขขนาด/เคลือบ — ใช้ได้เฉพาะแถว "Die-cut 100% A4 ขนาด..." เดี่ยวๆ เท่านั้น */
+function updateStkMeta(i, field, value){
+  var l = labels[i];
+  if(!l) return;
+  var dc100M = (l.itemName||'').match(/^Die-cut 100% A4 ขนาด\s*(.*)$/);
+  if(!dc100M) return;
+
+  if(field === 'coat'){
+    if(!value) return;
+    l.meta = value;
+    save();
+    render();
+    return;
+  }
+
+  if(field === 'size' || field === 'customSize'){
+    var sizeStr = String(value||'').trim();
+    if(!sizeStr) return;
+    if(field === 'customSize' && !/cm\s*$/i.test(sizeStr)) sizeStr = sizeStr + ' cm';
+
+    l.itemName = 'Die-cut 100% A4 ขนาด ' + sizeStr;
+
+    // จำนวนที่ได้ ให้คำนวณตามสูตรเดิม (calcPerSheet) ถ้ามีข้อมูลจำนวนแผ่นอยู่แล้ว
+    var cm = extractCm(l.itemName);
+    if(cm){
+      var perSheet = calcPerSheet(cm);
+      var sheets = l.sheetsInfo ? parseFloat(l.sheetsInfo) : null;
+      l.perSheet = perSheet;
+      if(sheets){
+        l.refQty = perSheet * sheets;
+        l.qty = l.refQty;
+      }
+    }
+    save();
+    render();
+  }
 }
 
 function addLabel(){
