@@ -710,7 +710,8 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
   <div class="st-wrap">
     <div class="st-card">
       <div class="st-h">💰 ยอดขาย</div>
-      <div class="st-sub">นับจากยอดเงินคอลลั่ม T ตามวันรอบจัดส่ง (คอลลั่ม E) · รวมออเดอร์ที่เสร็จแล้ว</div>
+      <div class="st-sub">นับจากยอดเงินคอลลั่ม T · รวมออเดอร์ที่เสร็จแล้ว</div>
+      <div id="salesBasis"></div>
       <div class="st-seg" id="salesSeg">
         <button data-m="day" class="on" onclick="setSalesMode('day')">รายวัน</button>
         <button data-m="week" onclick="setSalesMode('week')">รายสัปดาห์</button>
@@ -734,6 +735,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
     <div class="st-card">
       <div class="st-h">📦 สถิติสินค้าที่ขายได้</div>
       <div class="st-sub">แยกตามหมวดที่เลือกตอนเพิ่มออเดอร์ (คอลลั่ม U)</div>
+      <div id="prodBasis"></div>
       <div class="st-seg" id="prodSeg">
         <button data-r="thisMonth" class="on" onclick="setProdRange('thisMonth')">เดือนนี้</button>
         <button data-r="lastMonth" onclick="setProdRange('lastMonth')">เดือนที่แล้ว</button>
@@ -864,6 +866,9 @@ const ROUND_FULL_THRESHOLD = 20; // จำนวนออเดอร์ต่�
 const STEP_LABELS = {1:'💸 โอนเงิน',2:'📂 โหลดไฟล์',3:'⏳ รอคิว',4:'🖨️ ผลิต',5:'📦 แพ็ก',6:'🚚 จัดส่ง'};
 const STEP_COLORS = {1:'step-s1',2:'step-s2',3:'step-s3',4:'step-s4',5:'step-s5',6:'step-s6'};
 
+// ลายเคลือบที่ร้านมี (ใช้นับสถิติเคลือบ) — เพิ่มลายใหม่ต่อท้ายในลิสต์นี้
+const COATS=['เคลือบใสเงา','เคลือบด้าน','เคลือบทะเลดาว','เคลือบประกายดาว','เคลือบกลิตเตอร์','เคลือบสายรุ้ง','เคลือบหัวใจใหญ่','เคลือบโฮโลแกรมลายจุด'];
+
 // ════════ STATE ════════
 let allOrders = [], doneOrders = [], showDone = false;
 let currentFilter = 'all';
@@ -967,7 +972,7 @@ async function loadData(silent=false){
     document.getElementById('main').innerHTML='<div style="padding:24px;text-align:center;font-size:12px;color:var(--text-m)">⏳ กำลังดึงข้อมูล...</div>';
   }
   try{
-    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(TAB_NAME)}!A2:U?key=${API_KEY}`;
+    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(TAB_NAME)}!A2:V?key=${API_KEY}`;
     const res=await fetch(url);
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     const json=await res.json();
@@ -1110,7 +1115,7 @@ function parseCoatBagStats(orders){
       }
 
       // --- เคลือบ (สติ๊กเกอร์/ไดคัท เท่านั้น) ---
-      (typeof COATS!=='undefined'?COATS:[]).forEach(name=>{
+      COATS.forEach(name=>{
         const idx=line.indexOf(name);
         if(idx===-1) return;
         const rest=line.slice(idx+name.length);
@@ -2110,7 +2115,7 @@ async function doBulkStep(){
 }
 
 // ════════ หมวดสินค้า + ยอดเงิน (คอลลั่ม T = ยอดรวม, U = แยกหมวด เช่น print:120|dc100:80) ════════
-const COL_AMOUNT = 19, COL_CATS = 20;
+const COL_AMOUNT = 19, COL_CATS = 20, COL_SALEDATE = 21; // V = วันที่ขาย (Apps Script ใส่ให้ตอน push)
 const SALES_GROUPS = [
   {id:'photo',   label:'🖼 งานอัดรูป'},
   {id:'sticker', label:'✂️ งานสติ๊กเกอร์'},
@@ -2229,8 +2234,33 @@ function parseCats(str){
 function buildSalesRows(values){
   salesRows = values.map(r=>{
     const id=(r[COL.orderId]||'').trim(); if(!id) return null;
-    return { id, date:parseDate(r[COL.date]), amount:toNum(r[COL_AMOUNT]), cats:parseCats(r[COL_CATS]) };
+    return { id, shipDate:parseDate(r[COL.date]), saleDate:parseDate(r[COL_SALEDATE]), amount:toNum(r[COL_AMOUNT]), cats:parseCats(r[COL_CATS]) };
   }).filter(Boolean);
+  applySalesBasis();
+}
+// นับตาม 'sale' = วันที่ขาย (คอลลั่ม V; ออเดอร์เก่าที่ไม่มี ใช้วันรอบจัดส่งแทน) หรือ 'ship' = วันรอบจัดส่ง (คอลลั่ม E)
+let salesBasis='sale';
+try{ salesBasis=localStorage.getItem('ptSalesBasis')||'sale'; }catch(e){}
+function applySalesBasis(){
+  salesRows.forEach(o=>{ o.date = salesBasis==='sale' ? (o.saleDate||o.shipDate) : o.shipDate; o.fallback = salesBasis==='sale' && !o.saleDate; });
+}
+function setSalesBasis(b){
+  salesBasis=b; try{ localStorage.setItem('ptSalesBasis',b); }catch(e){}
+  applySalesBasis();
+  document.querySelectorAll('.basis-seg button').forEach(x=>x.classList.toggle('on',x.dataset.b===b));
+  renderSalesHome();
+  if(document.getElementById('page-sales').classList.contains('active')) renderSalesPage();
+  if(document.getElementById('page-products').classList.contains('active')) renderProductsPage();
+}
+function basisSegHTML(){
+  return `<div class="st-seg basis-seg"><span style="font-size:11px;color:var(--text-m)">นับตาม:</span>`+
+    `<button data-b="sale" class="${salesBasis==='sale'?'on':''}" onclick="setSalesBasis('sale')">🛒 วันที่ขาย</button>`+
+    `<button data-b="ship" class="${salesBasis==='ship'?'on':''}" onclick="setSalesBasis('ship')">🚚 วันรอบจัดส่ง</button></div>`;
+}
+function basisNote(start,end){
+  if(salesBasis!=='sale') return '';
+  const n=salesRows.filter(o=>o.fallback&&o.date&&o.date>=start&&o.date<end).length;
+  return n?`ออเดอร์ที่เพิ่มก่อนมีคอลลั่มวันที่ขาย ${n} รายการ ใช้วันรอบจัดส่งแทน `:'';
 }
 function dayStart(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
 function weekStart(d){ const x=dayStart(d); const wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x; } // เริ่มวันจันทร์
@@ -2271,7 +2301,7 @@ function renderSalesHome(){
     const r=periodSum(now,m);
     return `<div class="sh-card"><div class="v">${baht(r.total)}</div><div class="l">${l}</div><div class="n">${r.n} ออเดอร์</div></div>`;
   }).join('');
-  el.innerHTML=`<div class="sh-wrap"><div class="sh-head"><span class="sh-title">💰 ยอดขาย (ตามรอบจัดส่ง)</span>`+
+  el.innerHTML=`<div class="sh-wrap"><div class="sh-head"><span class="sh-title">💰 ยอดขาย (ตาม${salesBasis==='sale'?'วันที่ขาย':'รอบจัดส่ง'})</span>`+
     `<button class="sh-link" onclick="switchTab('sales',document.querySelector('.nav-tab[onclick*=sales]'))">ดูสถิติ →</button></div>`+
     `<div class="sh-grid">${cards}</div></div>`;
 }
@@ -2287,6 +2317,7 @@ function deltaHTML(cur,prev){
   return `<span class="${cls}">${pct>0?'▲':pct<0?'▼':'•'} ${Math.abs(pct)}%</span> <span class="d-eq">เทียบช่วงก่อน</span>`;
 }
 function renderSalesPage(){
+  document.getElementById('salesBasis').innerHTML=basisSegHTML();
   const mode=salesMode, now=new Date();
   const names={day:['วันนี้','เมื่อวาน'],week:['สัปดาห์นี้','สัปดาห์ก่อน'],month:['เดือนนี้','เดือนก่อน'],year:['ปีนี้','ปีก่อน']}[mode];
   // สร้างช่วงเวลา
@@ -2314,7 +2345,7 @@ function renderSalesPage(){
   document.getElementById('salesTable').innerHTML=`<tr><th>ช่วงเวลา</th><th class="num">ออเดอร์</th><th class="num">ยอดขาย</th><th class="num">เฉลี่ย/ออเดอร์</th></tr>`+
     rows.map(d=>`<tr><td>${periodLabel(d.start,mode,false)}${+d.start===+cur?' <b style="color:var(--acc-green)">•</b>':''}</td><td class="num">${d.n}</td><td class="num">${baht(d.total)}</td><td class="num">${d.n?baht(d.total/d.n):'—'}</td></tr>`).join('');
   const noAmt=data.reduce((a,b)=>a+b.noAmt,0), noDate=salesRows.filter(o=>!o.date).length;
-  let note='';
+  let note=basisNote(data[0].start, shiftPeriod(data[data.length-1].start,mode,1));
   if(noAmt) note+=`ออเดอร์ที่ยังไม่มียอดเงินในคอลลั่ม T: ${noAmt} รายการ (นับเป็น 0 ฿) `;
   if(noDate) note+=`· ไม่มีวันรอบจัดส่ง ${noDate} รายการ (ไม่ถูกนับ)`;
   document.getElementById('salesNote').innerHTML=note?`<div class="st-note">ℹ️ ${note}</div>`:'';
@@ -2376,6 +2407,7 @@ function catSums(start,end){
   return {cat,catN,unk,unkN,total,n};
 }
 function renderProductsPage(){
+  document.getElementById('prodBasis').innerHTML=basisSegHTML();
   const [st,en,label]=prodRangeBounds();
   const r=catSums(st,en);
   const grp={}; SALES_GROUPS.forEach(g=>grp[g.id]=0);
@@ -2396,7 +2428,8 @@ function renderProductsPage(){
   });
   if(r.unk>0) html+=`<tr><td style="color:var(--text-m)">❔ ไม่ระบุหมวด</td><td class="num">${r.unkN}</td><td class="num">${baht(r.unk)}</td><td class="num">${(r.unk/r.total*100).toFixed(1)}%</td><td><div class="st-barbg"><div class="st-bar" style="width:${r.unk/max*100}%;background:#b4b2a9"></div></div></td></tr>`;
   document.getElementById('prodTable').innerHTML=html;
-  document.getElementById('prodNote').innerHTML=r.unk>0?`<div class="st-note">ℹ️ มียอด ${baht(r.unk)} ที่ไม่ได้แยกหมวด (ออเดอร์เก่า หรือกรอกยอดในคอลลั่ม T ตรงๆ)</div>`:'';
+  const pn=(r.unk>0?`มียอด ${baht(r.unk)} ที่ไม่ได้แยกหมวด (ออเดอร์เก่า หรือกรอกยอดในคอลลั่ม T ตรงๆ) `:'')+basisNote(st,en);
+  document.getElementById('prodNote').innerHTML=pn?`<div class="st-note">ℹ️ ${pn}</div>`:'';
   // ตาราง 6 เดือน
   const now=new Date(); let months=[];
   for(let i=5;i>=0;i--) months.push(new Date(now.getFullYear(),now.getMonth()-i,1));
