@@ -710,7 +710,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
   <div class="st-wrap">
     <div class="st-card">
       <div class="st-h">💰 ยอดขาย</div>
-      <div class="st-sub">นับจากยอดเงินคอลลั่ม T · รวมออเดอร์ที่เสร็จแล้ว</div>
+      <div class="st-sub">นับเฉพาะออเดอร์ที่มียอดเงิน (คอลลั่ม T) · รวมออเดอร์ที่เสร็จแล้ว</div>
       <div id="salesBasis"></div>
       <div class="st-seg" id="salesSeg">
         <button data-m="day" class="on" onclick="setSalesMode('day')">รายวัน</button>
@@ -1740,11 +1740,15 @@ async function pushOrder(){
   showPStatus('load','กำลัง push เข้า Sheet...');
   const params=new URLSearchParams({action:'addOrder',orderId,name,phone:document.getElementById('pPhone').value.trim(),province:document.getElementById('pProvince').value.trim(),shipDate:document.getElementById('pShipDate').value.trim(),carrier:document.getElementById('pCarrier').value,allowReview:document.getElementById('pAllowReview').value,address:document.getElementById('pAddress').value.trim(),items:document.getElementById('pItems').value.trim(),amount:money.total?String(money.total):'',cats:money.cats});
   try{
-    await fetch(SCRIPT_URL, {
+    const resp=await fetch(SCRIPT_URL, {
       method:'POST',
       body: JSON.stringify(Object.fromEntries(params)),
+      redirect:'follow',
     });
-    showPStatus('ok','Push สำเร็จค่ะ! ✨');
+    let j=null; try{ j=await resp.json(); }catch(_){}
+    if(j && j.ok===false){ showPStatus('err','❌ Sheet ตอบกลับ: '+(j.msg||'ไม่ทราบสาเหตุ')); return; }
+    if(!j){ showPStatus('ok','ส่งข้อมูลแล้ว (อ่านผลตอบกลับไม่ได้) — เช็กในชีตอีกครั้งนะคะ'); return; }
+    showPStatus('ok','Push สำเร็จค่ะ! ✨ '+(j.msg||''));
   }catch(e){showPStatus('err','เชื่อมต่อไม่ได้: '+e.message);}
   finally{document.getElementById('btnPush').disabled=false;}
 }
@@ -2234,6 +2238,7 @@ function parseCats(str){
 function buildSalesRows(values){
   salesRows = values.map(r=>{
     const id=(r[COL.orderId]||'').trim(); if(!id) return null;
+    if(!(toNum(r[COL_AMOUNT])>0)) return null; // นับเฉพาะออเดอร์ที่มียอดเงิน (ออเดอร์ใหม่)
     return { id, shipDate:parseDate(r[COL.date]), saleDate:parseDate(r[COL_SALEDATE]), amount:toNum(r[COL_AMOUNT]), cats:parseCats(r[COL_CATS]) };
   }).filter(Boolean);
   applySalesBasis();
@@ -2260,7 +2265,7 @@ function basisSegHTML(){
 function basisNote(start,end){
   if(salesBasis!=='sale') return '';
   const n=salesRows.filter(o=>o.fallback&&o.date&&o.date>=start&&o.date<end).length;
-  return n?`ออเดอร์ที่เพิ่มก่อนมีคอลลั่มวันที่ขาย ${n} รายการ ใช้วันรอบจัดส่งแทน `:'';
+  return n?`มี ${n} ออเดอร์ที่ไม่มีวันที่ขาย (คอลลั่ม V) เลยใช้วันรอบจัดส่งแทน `:'';
 }
 function dayStart(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
 function weekStart(d){ const x=dayStart(d); const wd=(x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x; } // เริ่มวันจันทร์
@@ -2346,7 +2351,6 @@ function renderSalesPage(){
     rows.map(d=>`<tr><td>${periodLabel(d.start,mode,false)}${+d.start===+cur?' <b style="color:var(--acc-green)">•</b>':''}</td><td class="num">${d.n}</td><td class="num">${baht(d.total)}</td><td class="num">${d.n?baht(d.total/d.n):'—'}</td></tr>`).join('');
   const noAmt=data.reduce((a,b)=>a+b.noAmt,0), noDate=salesRows.filter(o=>!o.date).length;
   let note=basisNote(data[0].start, shiftPeriod(data[data.length-1].start,mode,1));
-  if(noAmt) note+=`ออเดอร์ที่ยังไม่มียอดเงินในคอลลั่ม T: ${noAmt} รายการ (นับเป็น 0 ฿) `;
   if(noDate) note+=`· ไม่มีวันรอบจัดส่ง ${noDate} รายการ (ไม่ถูกนับ)`;
   document.getElementById('salesNote').innerHTML=note?`<div class="st-note">ℹ️ ${note}</div>`:'';
 }
