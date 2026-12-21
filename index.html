@@ -651,7 +651,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
       <div class="t-title"><span>②</span> ตรวจสอบและแก้ไข</div>
       <div class="t-r2">
         <div class="t-f"><div class="t-lbl">รหัสออเดอร์ <span class="t-tag t-tag-m">กรอกเอง</span> <span class="t-tag t-tag-a" id="ptYearTag"></span></div><input class="t-in" type="text" id="pOrderId" placeholder="PT-XXXXX" oninput="lockPT(this)" onblur="checkOrderIdDup()"/><div id="orderIdDupWarn" style="display:none;color:#c53030;font-size:11px;margin-top:4px;font-weight:600">⚠️ รหัสนี้มีออเดอร์อยู่แล้ว!</div></div>
-        <div class="t-f"><div class="t-lbl">รอบจัดส่ง <span class="t-tag t-tag-a">auto</span></div><input class="t-in" type="text" id="pShipDate" placeholder="30/05/2026" onchange="loadNextPT()"/></div>
+        <div class="t-f"><div class="t-lbl">รอบจัดส่ง <span class="t-tag t-tag-a">auto</span></div><input class="t-in" type="text" id="pShipDate" placeholder="30/05/2026"/></div>
       </div>
       <div class="t-r2">
         <div class="t-f"><div class="t-lbl">ชื่อผู้รับ <span class="t-tag t-tag-a">auto</span></div><input class="t-in" type="text" id="pName" placeholder="ชื่อ-นามสกุล"/></div>
@@ -1752,16 +1752,17 @@ async function pushOrder(){
   }catch(e){showPStatus('err','เชื่อมต่อไม่ได้: '+e.message);}
   finally{document.getElementById('btnPush').disabled=false;}
 }
-// ════════ เช็ครหัสออเดอร์ซ้ำ ════════
+// ════════ เช็ครหัสออเดอร์ซ้ำ (เฉพาะออเดอร์ที่รับในปีนี้) ════════
 async function checkOrderIdDup(){
   const orderId=document.getElementById('pOrderId').value.trim();
   const warn=document.getElementById('orderIdDupWarn');
   if(!orderId||!/^PT-\d{5}$/.test(orderId)){ if(warn) warn.style.display='none'; return false; }
   try{
-    const json=await getOrderFast(orderId, formShipYear());
-    if(json.ok){ if(warn) warn.style.display='block'; return true; }
-    if(warn) warn.style.display='none';
-    return false;
+    const rows=await fetchOrderRows();
+    const year=new Date().getFullYear();
+    const dup=rows.some(r=>String(r[6]||'').trim()===orderId && orderYear(r)===year);
+    if(warn) warn.style.display=dup?'block':'none';
+    return dup;
   }catch(e){ if(warn) warn.style.display='none'; return false; }
 }
 function showPStatus(type,msg){const bar=document.getElementById('pStatus'),dot=document.getElementById('pDot');bar.className='t-st show t-st-'+(type==='ok'?'ok':type==='err'?'err':'load');dot.className='t-dot t-dot-'+(type==='ok'?'ok':type==='err'?'err':'load');document.getElementById('pMsg').textContent=msg;}
@@ -1775,9 +1776,15 @@ function shortDate(v){
 function genMsg(){const orderId=document.getElementById('pOrderId').value.trim()||'PT-XXXXX',shipDate=shortDate(document.getElementById('pShipDate').value.trim());const carrierVal=document.getElementById('pCarrier').value;const carrierTxt=carrierVal==='LALAMOVE'?'🛵 ขนส่ง : แมสเซ็นเจอร์':carrierVal==='FLASH'?'⚡ ขนส่ง : Flash':'🚚 ขนส่ง : SPX';const reviewVal=document.getElementById('pAllowReview').value;const reviewTxt=reviewVal==='TRUE'?'✅ อนุญาตให้นำรูปสินค้าไปใช้รีวิวนะคะ':'❌ ไม่อนุญาตให้นำรูปสินค้าไปใช้รีวิวนะคะ';document.getElementById('msgOut').value=`ขอบคุณมาก ๆ เลยน้าค้าที่อุดหนุน 🌷  \n☁️ รับออเดอร์เรียบร้อยแล้วค่ะ\nตรวจสอบไฟล์ + ยอดชำระครบแล้วน้า ตอนนี้งานเข้าสู่คิวผลิตเรียบร้อยแล้วค่ะ 🎉\n\n📌 หลังชำระเงินแล้ว ออเดอร์จะเข้าสู่คิวผลิตทันที\nจึงขออนุญาตไม่รับยกเลิกหรือคืนเงินนะคะ 🫶🏻\n\n✉️   รหัสออเดอร์ : ${orderId}\n📦 รอบจัดส่ง : ${shipDate}\n${carrierTxt}\n${reviewTxt}\n🔔 เลขพัสดุ + รูปสินค้าจริง จะแจ้งช่วง 22:00 น. เป็นต้นไปค่ะ\n\n🏡   ติดตามสถานะออเดอร์ได้ที่\nhttps://photolovertamsung.github.io/polaroid-tracking/index.html?code=${orderId}\n\nหากมีอะไรสงสัย ทักหาบลูได้เลยน้า 💙`;}
 function copyMsg(){const ta=document.getElementById('msgOut');if(!ta.value)genMsg();const btn=document.getElementById('btnCopyMsg');navigator.clipboard?.writeText(ta.value).then(()=>{btn.textContent='✅ คัดลอกแล้ว';setTimeout(()=>{btn.textContent='📋 คัดลอก';},2000);}).catch(()=>{ta.select();document.execCommand('copy');btn.textContent='✅ คัดลอกแล้ว';setTimeout(()=>{btn.textContent='📋 คัดลอก';},2000);});}
 function lockPT(el){let v=el.value;if(!v.startsWith('PT-'))v='PT-';v='PT-'+v.slice(3).replace(/[^0-9]/g,'').slice(0,5);el.value=v;}
-// ════════ รหัสออเดอร์: เริ่มนับ PT-00001 ใหม่ทุกปี (ปีตามวันรอบจัดส่ง) ════════
+// ════════ รหัสออเดอร์: เริ่มนับ PT-00001 ใหม่ทุกปี (ปีตาม "วันที่ขาย" คอลัมน์ V; แถวที่ไม่มี V ใช้รอบจัดส่ง E) ════════
 function shipYear(v){ const d=parseDate(v); return d?d.getFullYear():null; }
 function formShipYear(){ return shipYear(document.getElementById('pShipDate').value.trim()) || new Date().getFullYear(); }
+function orderYear(r){ return shipYear(r[21]) || shipYear(r[4]); }   // r = แถว A:V
+async function fetchOrderRows(){
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(TAB_NAME)}!A2:V?key=${API_KEY}`;
+  const res=await fetch(url); if(!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()).values||[];
+}
 let lastAutoPT='';
 async function loadNextPT(){
   const el=document.getElementById('pOrderId');
@@ -1785,16 +1792,16 @@ async function loadNextPT(){
   // ไม่ทับรหัสที่พิมพ์เอง
   if(cur && cur!=='PT-' && cur!==lastAutoPT) return;
   try{
-    const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(TAB_NAME)}!E2:G?key=${API_KEY}`;
-    const res=await fetch(url); const json=await res.json(); const rows=json.values||[];
-    const year=formShipYear(); let max=0;
-    for(const row of rows){
-      const m=(row[2]||'').trim().match(/^PT-(\d+)$/);
-      if(m && shipYear(row[0])===year) max=Math.max(max,parseInt(m[1]));
+    const rows=await fetchOrderRows();
+    const year=new Date().getFullYear(); let max=0;
+    for(const r of rows){
+      const m=(r[6]||'').trim().match(/^PT-(\d+)$/);
+      if(m && orderYear(r)===year) max=Math.max(max,parseInt(m[1]));
     }
     lastAutoPT='PT-'+String(max+1).padStart(5,'0');
     el.value=lastAutoPT;
     const tag=document.getElementById('ptYearTag'); if(tag) tag.textContent='ปี '+(year+543);
+    checkOrderIdDup();
   }catch(e){ if(!cur) el.value='PT-'; }
 }
 
