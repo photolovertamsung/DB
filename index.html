@@ -527,7 +527,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 .sh-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sh-title{font-size:13px;font-weight:700;color:var(--acc-green-d)}
 .sh-link{margin-left:auto;font-size:11px;color:var(--acc-green);background:none;border:1px solid rgba(46,139,87,.3);border-radius:8px;padding:3px 10px;cursor:pointer;font-family:var(--sans)}
-.sh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sh-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 @media(max-width:560px){.sh-grid{grid-template-columns:repeat(2,1fr)}}
 .sh-card{background:var(--acc-green-l);border-radius:10px;padding:10px 12px}
 .sh-card .v{font-size:19px;font-weight:700;color:var(--acc-green-d);font-family:var(--mono);line-height:1.1}
@@ -2305,14 +2305,31 @@ function sumIn(start,end){ // [start,end)
 }
 function periodSum(d,mode){ const s=periodStart(d,mode); return sumIn(s,shiftPeriod(s,mode,1)); }
 
+// ยอดรวมของออเดอร์ที่รอบจัดส่งอยู่ในปี y (1 ม.ค. – 31 ธ.ค.)
+function rangeSum(getDate,st,en){
+  let total=0,n=0;
+  salesRows.forEach(o=>{ const d=getDate(o); if(d&&d>=st&&d<en){ n++; total+=o.amount; } });
+  return {total,n};
+}
+function shipYearSum(y){
+  const st=new Date(y,0,1), en=new Date(y+1,0,1); let total=0,n=0;
+  salesRows.forEach(o=>{ if(o.shipDate&&o.shipDate>=st&&o.shipDate<en){ n++; total+=o.amount; } });
+  return {total,n};
+}
 // ── หน้าแรก: การ์ดยอดเงิน ──
 function renderSalesHome(){
   const el=document.getElementById('salesHome'); if(!el) return;
   const now=new Date();
-  const cards=[['day','วันนี้'],['week','สัปดาห์นี้'],['month','เดือนนี้'],['year','ปีนี้']].map(([m,l])=>{
-    const r=periodSum(now,m);
-    return `<div class="sh-card"><div class="v">${baht(r.total)}</div><div class="l">${l}</div><div class="n">${r.n} ออเดอร์</div></div>`;
-  }).join('');
+  const t0=dayStart(now), t1=shiftPeriod(t0,'day',1);
+  const sold=rangeSum(o=>o.saleDate, t0, t1);          // ยอดขายวันนี้ = ออเดอร์ที่กดพุชวันนี้ (คอลัมน์ V)
+  const shipToday=rangeSum(o=>o.shipDate, t0, t1);     // ยอดของรอบส่งวันนี้ (คอลัมน์ E)
+  const card=(r,l)=>`<div class="sh-card"><div class="v">${baht(r.total)}</div><div class="l">${l}</div><div class="n">${r.n} ออเดอร์</div></div>`;
+  const cards=
+    card(sold,'🛒 ยอดขายวันนี้')+
+    card(shipToday,'🚚 ยอดรอบส่งวันนี้')+
+    card(periodSum(now,'week'),'สัปดาห์นี้')+
+    card(periodSum(now,'month'),'เดือนนี้')+
+    card(shipYearSum(now.getFullYear()),`ปี ${now.getFullYear()+543} (ตามรอบจัดส่ง)`);
   el.innerHTML=`<div class="sh-wrap"><div class="sh-head"><span class="sh-title">💰 ยอดขาย (ตาม${salesBasis==='sale'?'วันที่ขาย':'รอบจัดส่ง'})</span>`+
     `<button class="sh-link" onclick="switchTab('sales',document.querySelector('.nav-tab[onclick*=sales]'))">ดูสถิติ →</button></div>`+
     `<div class="sh-grid">${cards}</div></div>`;
