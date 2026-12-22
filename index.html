@@ -52,6 +52,8 @@ main{max-width:920px;margin:0 auto;padding:16px 16px 80px;display:flex;flex-dire
 .zone-header{padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
 .zone-stripe{width:3px;height:14px;border-radius:99px;flex-shrink:0}
 .zone-title{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.zone-amt{margin-left:auto;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--acc-green-d);background:var(--acc-green-l);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.zone-amt + .zone-badge{margin-left:8px}
 .zone-badge{margin-left:auto;font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:99px;background:var(--gray-l);color:var(--gray)}
 .round-full-banner{background:var(--amber-l);color:var(--amber);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:600;margin:0 0 10px}
 .round-full-float{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9998;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none}
@@ -986,6 +988,7 @@ async function loadData(silent=false){
       step:parseInt(r[COL.step])||1,
       detail:(r[COL.detail]||'').trim(),
       summary:(r[COL.summary]||'').trim(),
+      amount:toNum(r[19]),   // คอลัมน์ T = ยอดเงินรวม
       carrier:(r[COL.carrier]||'').trim().toUpperCase(),
       messTime:(r[COL.messTime]||'').trim(),
       allowReview:(r[COL.allowReview]||'').toString().toUpperCase().trim(),
@@ -1265,6 +1268,12 @@ function renderAll(){
   if(dbSearchQuery) applyDbSearch();
 }
 
+// ยอดเงินรวมของกลุ่มออเดอร์ (คอลัมน์ T)
+function zoneAmtHTML(orders){
+  const sum=orders.reduce((a,o)=>a+(o.amount||0),0);
+  const noAmt=orders.filter(o=>!o.amount).length;
+  return `<span class="zone-amt" title="${noAmt?noAmt+' ออเดอร์ยังไม่มียอดเงิน':'ยอดเงินรวมรอบนี้'}">💰 ${baht(sum)}${noAmt?' <span style="font-weight:400;opacity:.6">(ไม่มียอด '+noAmt+')</span>':''}</span>`;
+}
 function zoneByDayHTML(orders){
   if(!orders.length) return '';
   // จัดกลุ่มตามวัน
@@ -1290,6 +1299,7 @@ function zoneByDayHTML(orders){
       <div class="zone-header" onclick="toggleZoneSummary('${zid}')">
         <div class="zone-stripe" style="background:${dateColor}"></div>
         <span class="zone-title" style="color:${dateColor}">📅 ${key}</span>
+        ${zoneAmtHTML(val.orders)}
         <span class="zone-badge">${val.orders.length}</span>
         <span class="zone-toggle" id="ztg-${zid}">▼</span>
       </div>
@@ -1410,6 +1420,7 @@ function zoneHTML(id,title,orders){
     <div class="zone-header" onclick="toggleZoneSummary('${id}')">
       <div class="zone-stripe"></div>
       <span class="zone-title">${title}</span>
+      ${zoneAmtHTML(orders)}
       <span class="zone-badge">${orders.length}</span>
       <span class="zone-toggle" id="ztg-${id}">▼</span>
     </div>
@@ -1608,8 +1619,8 @@ function thaiDateToShort(str){
 }
 
 // ════════ PARSER ════════
-function parseOrder(){
-  const raw=document.getElementById('rawText').value.trim(); if(!raw) return;
+function parseOrderInner(){
+  const raw=document.getElementById('rawText').value.replace(/\r/g,'').trim(); if(!raw) return;
   const lines=raw.split('\n').map(l=>l.trim()).filter(Boolean);
   const PRODUCT_RE=/รอบจัดส่ง|━|สรุป|ออเดอร์|Polaroid|📦|🖨️|งานพิมพ์|สต๊ก|Photocard|จัดเซ็ต|Die-cut|STICKER|^[•·\-]|฿|^(?:💰|🚚|✅|📋|📅|⚠️|☑️|📸|🎁|🔑|📝|🖼|🃏|🏷|✂️)|สตก\.|แจ้งสลิป|^\d+\.\s/;
   const normDigits=l=>l.replace(/[-\s]/g,'');
@@ -1718,6 +1729,20 @@ function parseOrder(){
   fillCatsFromText(raw);
   loadNextPT();
 }
+// ตัวครอบ Parse: ถ้ามีจุดไหนพัง ยังพยายามเติมยอดเงิน + แจ้ง error ให้เห็น
+// ล้างตัวอักษรล่องหนที่มักติดมากับการก๊อปจาก LINE / เว็บ (zero-width, BOM, nbsp, \r)
+function cleanPasted(t){
+  return String(t||'').replace(/\r/g,'').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u00AD]/g,'').replace(/[\u00A0\u2007\u202F\u3000]/g,' ');
+}
+function parseOrder(){
+  const ta=document.getElementById('rawText');
+  ta.value=cleanPasted(ta.value);
+  const raw=ta.value;
+  const errs=[];
+  try{ parseOrderInner(); }catch(e){ errs.push('อ่านข้อมูลลูกค้า/รายการ: '+e.message); console.error(e); }
+  try{ fillCatsFromText(raw); }catch(e){ errs.push('อ่านยอดเงิน: '+e.message); console.error(e); }
+  if(errs.length) showPStatus('err','⚠️ Parse มีปัญหา — '+errs.join(' | ')+' (แคปหน้าจอนี้ส่งให้น้องได้เลย)');
+}
 function clearParser(){resetCatRows();lastAutoPT='';document.getElementById('pOrderId').value='';['rawText','pName','pPhone','pProvince','pShipDate','pAddress','pItems'].forEach(id=>document.getElementById(id).value='');document.getElementById('pCarrier').value='SPX';document.getElementById('pAllowReview').value='TRUE';document.getElementById('pStatus').className='t-st';document.getElementById('msgOut').value='';const w=document.getElementById('orderIdDupWarn');if(w)w.style.display='none';loadNextPT();}
 async function fetchOrder(){
   const orderId=document.getElementById('fetchId').value.trim();
@@ -1735,9 +1760,20 @@ async function pushOrder(){
   const money=getCatData();
   if(money.total<=0 && !confirm('ยังไม่ได้กรอกยอดเงิน จะ push โดยไม่มียอดเงินเลยไหมคะ?')) return;
   showPStatus('load','กำลังตรวจสอบรหัสออเดอร์...');document.getElementById('btnPush').disabled=true;
-  const isDup=await checkOrderIdDup();
+  let isDup=await checkOrderIdDup();
+  // รหัสที่ระบบเติมให้เอง แต่มีอีกเครื่องพุชเลขนี้ไปก่อนแล้ว → ขอเลขถัดไปใหม่อัตโนมัติ
+  if(isDup && orderId===lastAutoPT){
+    showPStatus('load','รหัส '+orderId+' ถูกอีกเครื่องใช้ไปแล้ว กำลังขอรหัสใหม่...');
+    await loadNextPT();
+    const newId=document.getElementById('pOrderId').value.trim();
+    if(newId!==orderId){ return pushOrderAs(newId,name,money,'ℹ️ เปลี่ยนรหัสจาก '+orderId+' เป็น '+newId+' (เลขเดิมมีเครื่องอื่นใช้แล้ว) · '); }
+  }
   if(isDup){showPStatus('err','⚠️ รหัส '+orderId+' นี้มีออเดอร์อยู่แล้วในระบบ! กรุณาตรวจสอบก่อน push ซ้ำนะคะ');document.getElementById('btnPush').disabled=false;return;}
-  showPStatus('load','กำลัง push เข้า Sheet...');
+  await pushOrderAs(orderId,name,money,'');
+}
+async function pushOrderAs(orderId,name,money,prefix){
+  document.getElementById('btnPush').disabled=true;
+  showPStatus('load',prefix+'กำลัง push เข้า Sheet...');
   const params=new URLSearchParams({action:'addOrder',orderId,name,phone:document.getElementById('pPhone').value.trim(),province:document.getElementById('pProvince').value.trim(),shipDate:document.getElementById('pShipDate').value.trim(),carrier:document.getElementById('pCarrier').value,allowReview:document.getElementById('pAllowReview').value,address:document.getElementById('pAddress').value.trim(),items:document.getElementById('pItems').value.trim(),amount:money.total?String(money.total):'',cats:money.cats});
   try{
     const resp=await fetch(SCRIPT_URL, {
@@ -1747,8 +1783,9 @@ async function pushOrder(){
     });
     let j=null; try{ j=await resp.json(); }catch(_){}
     if(j && j.ok===false){ showPStatus('err','❌ Sheet ตอบกลับ: '+(j.msg||'ไม่ทราบสาเหตุ')); return; }
-    if(!j){ showPStatus('ok','ส่งข้อมูลแล้ว (อ่านผลตอบกลับไม่ได้) — เช็กในชีตอีกครั้งนะคะ'); return; }
-    showPStatus('ok','Push สำเร็จค่ะ! ✨ '+(j.msg||''));
+    if(!j){ showPStatus('ok','ส่งข้อมูลแล้ว (อ่านผลตอบกลับไม่ได้) — เช็กในชีตอีกครั้งนะคะ'); setTimeout(()=>loadData(true),1500); return; }
+    showPStatus('ok',prefix+'Push สำเร็จค่ะ! ✨ '+(j.msg||''));
+    setTimeout(()=>loadData(true),1500); // ดึงข้อมูลใหม่ให้ยอดขาย/รายการอัปเดตทันที
   }catch(e){showPStatus('err','เชื่อมต่อไม่ได้: '+e.message);}
   finally{document.getElementById('btnPush').disabled=false;}
 }
@@ -2221,7 +2258,11 @@ function fillCatsFromText(raw){
     }
     if(!/^\s/.test(rawLine) && !/^[-–]/.test(l) && !/[=฿:]/.test(l) && l.length<40 && !/Polaroid|สรุป/i.test(l)) sec=sectionCat(l);
   }
-  if(!found) return;
+  const warn0=document.getElementById('catWarn');
+  if(!found){
+    if(warn0){ warn0.innerHTML='⚠️ อ่านราคาจากข้อความไม่เจอ (ไม่พบบรรทัดที่ขึ้นต้นด้วย • และมี "= ...฿") กรอกยอดเองได้เลย หรือส่งข้อความนี้ให้น้องดูนะคะ'; warn0.style.display='block'; }
+    return;
+  }
   const box=document.getElementById('catRows');
   box.innerHTML=SALES_CATS.filter(c=>sums[c.id]).map(c=>catRowHTML(c.id,Math.round(sums[c.id]*100)/100)).join('');
   updateCatTotal();
