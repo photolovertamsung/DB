@@ -577,6 +577,14 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 .stk-min{width:70px!important;padding:3px 6px!important;font-size:12px!important;text-align:right;font-family:var(--mono)}
 .stk-btn{border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;padding:3px 7px;font-size:11px;font-family:var(--sans);margin-left:3px}
 .stk-btn:hover{background:var(--gray-l)}
+.stk-minv{font-family:var(--mono);font-size:12px;margin-right:6px}
+.stk-adj{border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;padding:2px 8px;font-size:10px;font-family:var(--sans);color:var(--text-m)}
+.stk-adj:hover{background:var(--gray-l);color:var(--text)}
+.stk-min.on{border:2px solid #e0a020!important;background:#fffbe9!important;box-shadow:0 0 0 3px rgba(224,160,32,.18)}
+.stk-pm{width:86px!important;padding:4px 7px!important;font-size:12px!important;text-align:right;font-family:var(--mono);margin-right:4px}
+.stk-pm[data-s="+"]{border-color:rgba(46,139,87,.4)!important}.stk-pm[data-s="-"]{border-color:rgba(163,45,45,.35)!important}
+.stk-okbtn{border:none;background:var(--acc-green);color:#fff;border-radius:6px;cursor:pointer;padding:4px 10px;font-size:11px;font-weight:700;font-family:var(--sans);margin-left:2px}
+.stk-okbtn:disabled{opacity:.5}
 .stk-ic{border:1px solid var(--border);background:var(--surface);border-radius:7px;cursor:pointer;width:30px;height:28px;font-size:14px;margin-left:3px;padding:0}
 .stk-ic:hover,.stk-ic.on{background:var(--acc-green-l);border-color:var(--acc-green)}
 .stk-edit-row td{background:var(--acc-green-l)!important}
@@ -604,8 +612,45 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 .bulk-it .t-in{width:100px;text-align:right;font-family:var(--mono);padding:6px 8px}
 .stk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .stk-ok{background:#2E8B57}.stk-none{background:#c8c6bf}.stk-low{background:#e0a020}.stk-out{background:var(--red)}
-.stk-row-low td{background:#fff8ec}.stk-row-out td{background:#fdeeee}
+.stk-row-low td{background:#fff8ec}.stk-row-hid td{opacity:.55}
+#stkHidBtn.on{background:var(--gray-l)}.stk-row-out td{background:#fdeeee}
 .exp-stock-row{display:grid;grid-template-columns:1fr 120px 34px;gap:8px;align-items:center;margin-top:6px}
+.item-form{display:grid;grid-template-columns:2fr 1.4fr 80px 100px;gap:8px;align-items:end}
+.item-form .full{grid-column:1/-1}.item-form .t-lbl{margin-bottom:4px}
+.it-chk{display:flex!important;align-items:center;gap:8px;font-size:12px;color:var(--text)!important;margin:0}
+.it-chk input{width:auto!important}
+@media(max-width:700px){.item-form{grid-template-columns:1fr 1fr}}
+.round-full-tag{font-size:10px;font-weight:700;background:var(--amber-l);color:var(--amber);border:1px solid rgba(186,117,23,.3);border-radius:99px;padding:1px 8px;margin-left:6px}
+.ev-side{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin:12px 12px 0;font-size:12px}
+@media(min-width:1440px){
+  .dash-wrap{display:grid;grid-template-columns:1fr minmax(0,920px) 1fr;align-items:start}
+  .dash-wrap>main{grid-column:2;margin:0;width:100%}
+  .dash-wrap>.ev-side{grid-column:1;grid-row:1;justify-self:end;position:sticky;top:64px;width:260px;max-height:calc(100vh - 80px);overflow-y:auto;margin:16px 16px 0 12px}
+}
+.ev-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;color:var(--acc-green-d)}
+.ev-add{border:1px solid var(--acc-green);background:var(--acc-green-l);color:var(--acc-green-d);border-radius:8px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.ev-sub{font-size:10px;color:var(--text-m);margin:2px 0 8px}
+.ev-empty{color:var(--text-m);font-size:11px;padding:6px 0}
+.ev-item{border-left:3px solid var(--green);background:var(--bg);border-radius:8px;padding:7px 9px;margin-bottom:6px;cursor:pointer}
+.ev-item:hover{background:var(--acc-green-l)}
+.ev-item.u1{border-left-color:var(--red)}.ev-item.u2{border-left-color:#e0a020}
+.ev-name{font-weight:700;font-size:12px;word-break:break-word}
+.ev-when{font-size:11px;color:var(--text-m);margin-top:1px}
+.ev-when b{color:var(--text)}
+.ev-ship{font-size:10.5px;margin-top:3px;line-height:1.5}
+.ev-late{color:var(--red);font-weight:700}
+.ev-formbox{background:var(--acc-green-l);border-radius:10px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.ev-formbox input{padding:6px 8px!important;font-size:12px!important}
+.ev-lbl{display:flex;flex-direction:column;gap:2px;font-size:10px;color:var(--text-m);margin:0}
+.ev-lbl small{font-size:9px}
+.ev-formbox .row{display:flex;gap:6px;justify-content:flex-end}
+.ev-formbox button{border:none;border-radius:7px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.cl-form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:start}
+.cl-form .full{grid-column:1/-1}.cl-form .t-lbl{margin-bottom:4px}
+@media(max-width:700px){.cl-form{grid-template-columns:1fr 1fr}}
+.cl-info{font-size:11px;color:var(--green);margin-top:3px;min-height:14px}
+.cl-break{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cl-h{font-size:12px;font-weight:700;color:var(--text-m);margin-bottom:4px}
 .box-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;background:#fff8ec;border-bottom:1px solid rgba(186,117,23,.18);font-size:11px}
 .box-bar-lbl{font-weight:700;color:var(--amber);white-space:nowrap}
 .box-bar label{display:flex;align-items:center;gap:4px;margin:0;font-size:11px;font-weight:600;color:var(--text)}
@@ -644,18 +689,16 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
     <button class="nav-tab tab-green" onclick="switchTab('products',this)">📦 สถิติสินค้า</button>
     <button class="nav-tab tab-green" onclick="switchTab('expense',this)">🧾 รายจ่าย</button>
     <button class="nav-tab tab-green" onclick="switchTab('stock',this)">📦 สต๊อก</button>
+    <button class="nav-tab tab-green" onclick="switchTab('claim',this)">🛡️ เคลม</button>
   </div>
   <div class="header-right">
     <span id="clock"></span>
-    <a href="https://photolovertamsung.github.io/polaroid_tamsung_claim/" target="_blank" class="btn-sm" style="color:var(--red);border-color:rgba(163,45,45,.3)">🛡️ เคลม</a>
-    <a href="why.html" target="_blank" class="btn-sm" style="color:var(--pink);border-color:rgba(212,83,126,.3)">🏠 บลู</a>
     <button class="btn-sm" onclick="loadData()"><span id="ri">↻</span> รีเฟรช</button>
   </div>
 </header>
 
 <!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
-  <div class="round-full-banner round-full-float" id="roundFullFloat"></div>
   <div id="stockAlert"></div>
   <div id="salesHome"></div>
   <div id="coatBagStats"></div>
@@ -675,7 +718,15 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
     <button class="db-search-clear" id="dbSearchClear" onclick="dbSearchClear()" style="display:none">✕</button>
     <button id="btnShowDone" onclick="toggleDone()" style="flex-shrink:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;color:var(--text-m);white-space:nowrap">👁 เสร็จแล้ว</button>
   </div>
-  <main id="main"></main>
+  <div class="dash-wrap">
+    <aside id="eventSide" class="ev-side">
+    <div class="ev-head"><span>📅 คอน / อีเว้นท์</span><button class="ev-add" onclick="evOpen('')">+ เพิ่ม</button></div>
+    <div class="ev-sub">ต้องส่งภายใน · กทม. ล่วงหน้า 2 วัน · ตจว. ล่วงหน้า 4 วัน</div>
+    <div id="evForm"></div>
+    <div id="evList"><div class="ev-empty">⏳ กำลังโหลด...</div></div>
+  </aside>
+    <main id="main"></main>
+  </div>
   <div id="done-zone" style="display:none;margin:0 12px 20px">
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden">
       <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -898,6 +949,22 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
       <div id="stkNote"></div>
       <div style="overflow-x:auto"><table class="st-table stk-table" id="stkTable"></table></div>
     </div>
+    <div class="st-card">
+      <div class="st-h" id="itemFormTitle">➕ เพิ่มรายการสต๊อก</div>
+      <div class="st-sub">เช่น ถุงขนาดใหม่ กระดาษแบบใหม่ · จะแก้หรือลบ กด ✏️ ที่แถวของรายการนั้นในตาราง</div>
+      <div class="item-form">
+        <div><div class="t-lbl">ชื่อ</div><input class="t-in" id="itName" placeholder="เช่น ถุงซีล 10x15"/></div>
+        <div><div class="t-lbl">กลุ่ม</div><select class="t-in" id="itGroupSel" onchange="itGroupChange()"></select><input class="t-in" id="itGroup" placeholder="พิมพ์ชื่อกลุ่มใหม่" style="display:none;margin-top:4px"/></div>
+        <div><div class="t-lbl">หน่วย</div><input class="t-in" id="itUnit" placeholder="ใบ"/></div>
+        <div><div class="t-lbl">เตือนเมื่อ ≤</div><input class="t-in" id="itMin" type="number" min="0" placeholder="100"/></div>
+        <div class="full"><div class="t-lbl">คำที่ใช้หาในออเดอร์ (ไม่ใส่ก็ได้)</div><input class="t-in" id="itKw" placeholder="เช่น ซีล 10x15 — ถ้าบรรทัด 'ถุง:' ในจัดเซ็ตมีคำนี้ จะตัดให้เองตามจำนวนเซ็ต"/></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+        <button class="stk-btn" id="itDel" style="display:none;color:var(--red);border-color:rgba(163,45,45,.3);margin-right:auto" onclick="deleteStockItem()">🗑 ลบรายการนี้</button>
+        <button class="stk-btn" id="itCancel" style="display:none" onclick="resetItemForm()">ยกเลิกแก้ไข</button>
+        <button class="exp-add" id="itSaveBtn" onclick="saveStockItem()">➕ เพิ่มรายการ</button>
+      </div>
+    </div>
     <div class="st-card" id="stkBulkCard" style="display:none">
       <div class="st-h">📋 นับสต๊อกทั้งหมด</div>
       <div class="st-sub">กรอกจำนวนที่นับได้จริงในร้าน (ไม่ต้องหักออเดอร์ค้างผลิต ระบบหักให้เอง) · ช่องที่ว่างไว้ = ไม่เปลี่ยน</div>
@@ -916,6 +983,46 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
       <div class="st-h" id="stkHistTitle">ประวัติ</div>
       <div class="st-sub">50 รายการล่าสุด · ออเดอร์ที่ยังไม่ผลิตจะขึ้นว่า "รอผลิต"</div>
       <div style="overflow-x:auto"><table class="st-table" id="stkHist"></table></div>
+    </div>
+  </div>
+</div>
+<!-- เคลม -->
+<div class="page" id="page-claim">
+  <div class="st-wrap">
+    <div class="st-card">
+      <div class="st-h">🛡️ บันทึกเคลม</div>
+      <div class="st-sub">ถ้าทำของใหม่ให้ลูกค้า ใส่วัสดุที่ใช้ด้วย ระบบจะตัดสต๊อกให้ (ลบเคลม = คืนสต๊อก)</div>
+      <div id="clFormBody" class="cl-form">
+        <div><div class="t-lbl">รหัสออเดอร์ที่เคลม</div><input class="t-in" id="clOrder" placeholder="PT-XXXXX" oninput="claimLookup()"/><div id="clOrderInfo" class="cl-info"></div></div>
+        <div><div class="t-lbl">วันที่เคลม</div><input class="t-in" type="date" id="clDate"/></div>
+        <div><div class="t-lbl">สาเหตุ</div><select class="t-in" id="clReason"></select></div>
+        <div><div class="t-lbl">สินค้าที่เคลม</div><select class="t-in" id="clProduct"></select></div>
+        <div><div class="t-lbl">วิธีแก้</div><select class="t-in" id="clFix"></select></div>
+        <div><div class="t-lbl">คืนเงิน (฿)</div><input class="t-in" type="number" min="0" step="any" id="clRefund" placeholder="0" style="text-align:right;font-family:var(--mono)"/></div>
+        <div class="full"><div class="t-lbl">หมายเหตุ (ไม่ใส่ก็ได้)</div><input class="t-in" id="clNote" placeholder="เช่น สติ๊กเกอร์ลายหมีสีออกส้ม 2 แผ่น"/></div>
+        <div class="full">
+          <div class="t-lbl">📦 วัสดุที่ใช้ทำใหม่ (ตัดสต๊อก · ไม่ได้ทำใหม่ก็ไม่ต้องใส่)</div>
+          <div id="clMats"></div>
+          <div class="es-add"><select class="t-in" id="clMatKey" style="flex:1;max-width:320px"></select><button type="button" class="stk-btn" onclick="claimAddMat()">+ เพิ่มวัสดุ</button></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="exp-add" id="clSaveBtn" onclick="saveClaim()">💾 บันทึกเคลม</button></div>
+      <div class="t-st" id="clStatus"><div class="t-dot" id="clDot"></div><span id="clMsg"></span></div>
+    </div>
+    <div class="st-card">
+      <div class="st-h">📊 สถิติเคลม</div>
+      <div class="st-seg" id="clSeg">
+        <button data-r="thisMonth" class="on" onclick="setClaimRange('thisMonth')">เดือนนี้</button>
+        <button data-r="lastMonth" onclick="setClaimRange('lastMonth')">เดือนที่แล้ว</button>
+        <button data-r="thisYear" onclick="setClaimRange('thisYear')">ปีนี้</button>
+        <button data-r="all" onclick="setClaimRange('all')">ทั้งหมด</button>
+      </div>
+      <div class="st-kpis" id="clKpis"></div>
+      <div class="cl-break" id="clBreak"></div>
+    </div>
+    <div class="st-card">
+      <div class="st-h">🧾 รายการเคลม</div>
+      <div style="overflow-x:auto"><table class="st-table" id="clList"></table></div>
     </div>
   </div>
 </div>
@@ -1059,6 +1166,7 @@ function switchTab(tab,el){
   if(tab==='products') renderProductsPage();
   if(tab==='expense') renderExpensePage();
   if(tab==='stock') renderStockPage();
+  if(tab==='claim') renderClaimPage();
 }
 
 // ════════ DATE ════════
@@ -1171,6 +1279,7 @@ async function loadData(silent=false){
     if(document.getElementById('page-products').classList.contains('active')) renderProductsPage();
     if(document.getElementById('page-expense').classList.contains('active')) renderExpensePage();
     renderStockAll();
+    renderEvents();
     const dBadge=document.getElementById('doneZoneBadge');
     if(dBadge) dBadge.textContent=doneOrders.length;
     const btnDone=document.getElementById('btnShowDone');
@@ -1426,7 +1535,6 @@ function renderAll(){
   const todayN=allOrders.filter(o=>isToday(o.date)).length;
   const lateN=allOrders.filter(o=>isLate(o.date)).length;
 
-  updateRoundFullFloat();
   const cbsEl=document.getElementById('coatBagStats');
   if(cbsEl) cbsEl.innerHTML=coatBagStatsHTML(orders);
   document.getElementById('main').innerHTML=`
@@ -1473,7 +1581,7 @@ function zoneByDayHTML(orders){
     return `<div class="zone zone-z3" style="margin-bottom:6px">
       <div class="zone-header" onclick="toggleZoneSummary('${zid}')">
         <div class="zone-stripe" style="background:${dateColor}"></div>
-        <span class="zone-title" style="color:${dateColor}">📅 ${key}</span>
+        <span class="zone-title" style="color:${dateColor}">📅 ${key}</span>${val.orders.length>=ROUND_FULL_THRESHOLD?'<span class="round-full-tag">เต็มแล้ว</span>':''}
         ${zoneAmtHTML(val.orders)}
         <span class="zone-badge">${val.orders.length}</span>
         <span class="zone-toggle" id="ztg-${zid}">▼</span>
@@ -2280,7 +2388,7 @@ function renderMat(id, editing, useCalc){
       <button class="stk-btn" onclick="renderMat('${eid}',true)">✏️ แก้วัสดุ</button></div>`;
     return;
   }
-  const opts=STOCK_ITEMS.filter(i=>!i.ink).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('');
+  const opts=STOCK_ITEMS.filter(i=>!i.ink&&!i.bar).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('');
   const sc=stickerCost(o), rev=stickerRevenue(id);
   const costLine=sc.sheets?`<div class="cost-line">🏷 งานสติ๊กเกอร์ ${sc.sheets} แผ่น · ต้นทุน <b>${baht(sc.cost)}</b>`+(rev?` · ขาย ${baht(rev)} · กำไร <b class="${rev-sc.cost>=0?'v-pos':'v-neg'}">${baht(rev-sc.cost)}</b> (${Math.round((rev-sc.cost)/rev*100)}%)`:' <span style="color:var(--text-m)">(ไม่มียอดขายสติ๊กเกอร์แยกในคอลัมน์ U)</span>')+`</div>`:'';
   el.innerHTML=`${costLine}<div class="mat-edit">
@@ -2323,7 +2431,7 @@ function renderEditStock(id, useCalc){
   if(!o||!stockLoaded||!o.date||o.date<stockStart()){ box.innerHTML=''; editStock=null; return; }
   const calc=orderStockUsage(o), ovr=useCalc?null:stockOvr(id), cur=ovr||calc;
   editStock={id,calc};
-  const opts=STOCK_ITEMS.filter(i=>!i.ink).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('');
+  const opts=STOCK_ITEMS.filter(i=>!i.ink&&!i.bar).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('');
   box.innerHTML=`<div class="edit-lbl">📦 วัสดุที่ใช้ (ตัดสต๊อก) ${ovr?'<span class="es-tag">ปรับเองแล้ว</span>':''}</div>
     <div class="es-sub">ระบบคำนวณให้แล้ว ถ้าใช้จริงไม่ตรง แก้ตัวเลขได้เลย (ใส่ 0 = ไม่ใช้)</div>
     <div id="esRows">${Object.keys(cur).length?Object.entries(cur).map(([k,n])=>esRowHTML(k,n,calc[k])).join(''):'<div class="es-sub">— ออเดอร์นี้ระบบไม่ได้ตัดวัสดุ —</div>'}</div>
@@ -2849,7 +2957,7 @@ window.addEventListener('resize',()=>{ if(document.getElementById('page-sales').
 // ════════ รายรับ – รายจ่าย ════════
 // ชีต "รายจ่าย": A=วันที่(dd/MM/yyyy) B=เดือน(yyyy-MM) C=หมวด D=รายละเอียด E=ยอดเงิน F=id G=บันทึกเมื่อ
 // ชีต "หมวดรายจ่าย": A=ชื่อหมวด (Apps Script สร้างให้เองตอนบันทึกครั้งแรก)
-const EXP_DEFAULT_CATS=['กระดาษ','หมึก','แผ่นเคลือบ','ถุง/ซอง/แพ็กเกจ','ค่าส่ง (SPX/แมส)','อุปกรณ์/เครื่องมือ','ค่าเน็ต/ค่าไฟ','ค่าจ้าง','อื่นๆ'];
+const EXP_DEFAULT_CATS=['กระดาษ','หมึก','แผ่นเคลือบ','ถุง/ซอง/แพ็กเกจ','ค่าส่ง (SPX/แมส)','อุปกรณ์/เครื่องมือ','ค่าเน็ต','ค่าไฟ','ค่าบ้าน','ค่าจ้าง','อื่นๆ'];
 let expRows=[], expCats=[...EXP_DEFAULT_CATS];
 async function sheetValues(range){
   const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(range)}?key=${API_KEY}`;
@@ -3008,7 +3116,7 @@ async function delExpCat(name){
 // ชีต "สต๊อกเคลื่อนไหว": A=วันเวลา B=key C=ชื่อ D=ประเภท E=จำนวน(+/−) F=หมายเหตุ G=id H=id รายจ่าย
 // ชีต "สต๊อกตั้งค่า": A=key B=ค่า (ขั้นต่ำของแต่ละรายการ, _start = วันเริ่มนับรอบส่ง)
 // ออเดอร์ "ผลิตแล้ว" = ติ๊กเสร็จ หรือขั้นตอน ≥ 📦 แพ็ก → หักจากคงเหลือ · ที่เหลือ = จองไว้ (ค้างผลิต)
-const STOCK_ITEMS=[
+const BASE_STOCK_ITEMS=[
   ...['BK','C','M','Y','LC','LM'].map(c=>({key:'ink_'+c,name:'หมึก '+c,group:'หมึก',unit:'ขวด',min:2,ink:true})),
   ...COATS.map(c=>({key:'film_'+c,name:'ฟิล์ม'+c,group:'ฟิล์มเคลือบ',unit:'แผ่น',min:100})),
   {key:'p_sticker',name:'กระดาษสติ๊กเกอร์',group:'กระดาษ',unit:'แผ่น',min:100},
@@ -3019,14 +3127,24 @@ const STOCK_ITEMS=[
   {key:'bag_seal',name:'ถุงซีล',group:'ซอง / ถุง',unit:'ใบ',min:100},
   {key:'bag_glue',name:'ซองฝากาว',group:'ซอง / ถุง',unit:'ใบ',min:100},
   {key:'chain',name:'โซ่พวงกุญแจ',group:'อุปกรณ์',unit:'เส้น',min:100},
-  {key:'box_0',name:'กล่องพัสดุ ไซซ์ 0',group:'กล่องพัสดุ',unit:'ใบ',min:100},
-  {key:'box_A',name:'กล่องพัสดุ ไซซ์ A',group:'กล่องพัสดุ',unit:'ใบ',min:100},
-  {key:'box_B',name:'กล่องพัสดุ ไซซ์ B',group:'กล่องพัสดุ',unit:'ใบ',min:100},
-  {key:'box_D-7',name:'กล่องพัสดุ ไซซ์ D-7',group:'กล่องพัสดุ',unit:'ใบ',min:100},
+  {key:'box_0',name:'กล่องพัสดุ ไซซ์ 0',short:'กล่อง 0',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
+  {key:'box_A',name:'กล่องพัสดุ ไซซ์ A',short:'กล่อง A',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
+  {key:'box_B',name:'กล่องพัสดุ ไซซ์ B',short:'กล่อง B',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
+  {key:'box_D-7',name:'กล่องพัสดุ ไซซ์ D-7',short:'กล่อง D-7',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
 ];
-const STOCK_BY_KEY=Object.fromEntries(STOCK_ITEMS.map(i=>[i.key,i]));
-const STOCK_GROUPS=[...new Set(STOCK_ITEMS.map(i=>i.group))];
+// รายการที่เพิ่มเอง เก็บในชีต "สต๊อกตั้งค่า" key item_xxx = JSON {name,group,unit,min,kw,bar,hidden}
+let STOCK_ITEMS=[...BASE_STOCK_ITEMS], STOCK_BY_KEY={}, STOCK_GROUPS=[], CUSTOM_STOCK=[];
+function rebuildStockItems(){
+  CUSTOM_STOCK=Object.entries(stockSettings||{}).filter(([k,v])=>k.startsWith('item_')&&v).map(([k,v])=>{
+    try{ const o=JSON.parse(v); return {key:k.slice(5),name:o.name||'?',group:o.group||'อื่นๆ',unit:o.unit||'ชิ้น',min:toNum(o.min),kw:(o.kw||'').trim(),bar:!!o.bar,hidden:!!o.hidden,custom:true}; }catch(e){ return null; }
+  }).filter(Boolean);
+  const all=[...BASE_STOCK_ITEMS,...CUSTOM_STOCK];
+  STOCK_BY_KEY=Object.fromEntries(all.map(i=>[i.key,i]));
+  STOCK_ITEMS=all.filter(i=>!i.hidden);
+  STOCK_GROUPS=[...new Set(STOCK_ITEMS.map(i=>i.group))];
+}
 let stockMoves=[], stockSettings={}, stockLoaded=false, stockCalc=null, stkHistKey='';
+rebuildStockItems();
 
 // ── ตารางจำนวนชิ้นต่อแผ่น ──
 const STK_PER_SHEET={'1.5':100,'2':80,'2.5':50,'3':48,'3.5':35,'4':24,'4.5':20,'5':15,'5.5':12,'6':12,'7':8,'8':6,'9':6,'10':4}; // สติ๊กเกอร์ไดคัท (ตามหน้าสั่งซื้อ)
@@ -3063,7 +3181,10 @@ function orderStockUsage(o,unk){
   const memo=(per,n)=>add('p_note',Math.ceil(per*n/6));
   const kp=n=>{ add('chain',n); add('bag_pvc',n); };
   const kd=(coat,backing,n)=>{ const sh=Math.ceil(n/15); add('p_art',sh); film(coat,sh); add('chain',n); add(backing?'bag_glue':'bag_pvc',n); };
-  const bagKey=l=>/PVC/i.test(l)?'bag_pvc':/ซีล/.test(l)?'bag_seal':/ฝากาว/.test(l)?'bag_glue':null;
+  const bagKey=l=>{ // รายการที่เพิ่มเองมีคำค้น → เช็กก่อน (คำยาวสุดก่อน)
+    const c=CUSTOM_STOCK.filter(i=>i.kw&&!i.hidden&&l.includes(i.kw)).sort((a,b)=>b.kw.length-a.kw.length)[0];
+    if(c) return c.key;
+    return /PVC/i.test(l)?'bag_pvc':/ซีล/.test(l)?'bag_seal':/ฝากาว/.test(l)?'bag_glue':null; };
   const sticker=(l,coat,pieces,gift)=>{ const cm=(l.match(/(\d+(?:\.\d+)?)\s*cm/)||[])[1]; const per=stkPerSheet(parseFloat(cm)); if(!per) return bad(l,'ไม่รู้ขนาดสติ๊กเกอร์'); fracAdd(gift?giftFrac:stkFrac,coat,pieces/per); };
   const dc50=(l,coat,n,gift)=>{ const sz=(l.match(/\b(A[4-7])\b/)||[])[1]; if(sz) fracAdd(gift?giftFrac:stkFrac,coat,n*DC50_FRAC[sz]); else if(/5x5|8x8/.test(l)) stickerSheets(coat,n); else bad(l,'ไม่รู้ขนาด Die-cut 50%'); };
   const photo=(l,coat,n)=>{
@@ -3136,6 +3257,7 @@ async function loadStock(showMsg){
     const [mv,st]=await Promise.all([sheetValues("'สต๊อกเคลื่อนไหว'!A2:H"),sheetValues("'สต๊อกตั้งค่า'!A2:B")]);
     stockMoves=(mv||[]).map(r=>({date:parseDate(r[0]),key:(r[1]||'').trim(),type:(r[3]||'').trim(),qty:toNum(r[4]),note:(r[5]||'').trim(),id:(r[6]||'').trim(),expId:(r[7]||'').trim()})).filter(m=>m.key&&m.id);
     stockSettings={}; (st||[]).forEach(r=>{ if(r[0]) stockSettings[String(r[0]).trim()]=String(r[1]||'').trim(); });
+    rebuildStockItems();
     stockLoaded=true;
     if(showMsg) stkStatus('ok','โหลดสต๊อกใหม่แล้ว');
   }catch(e){ stockLoaded=true; stkStatus('err','โหลดสต๊อกจากชีตไม่ได้ ('+e.message+') — เปิดจากลิงก์เว็บจริง แล้วกด ↻ โหลดใหม่'); }
@@ -3148,8 +3270,8 @@ function stockMin(it){ const v=stockSettings['min_'+it.key]; return v!==undefine
 function computeStock(){
   const start=stockStart(), now=new Date(), d30=new Date(now.getTime()-30*86400000);
   const usedDays=Math.max(1,Math.min(30,Math.ceil((now-start)/86400000)));
-  const c={}; STOCK_ITEMS.forEach(i=>c[i.key]={moves:0,used:0,pending:0,used30:0,hist:[],hasMoves:false});
-  stockMoves.forEach(m=>{ const x=c[m.key]; if(!x) return; x.moves+=m.qty; x.hasMoves=true; if(m.type==='ใช้'&&m.date&&m.date>=d30) x.used30+=-m.qty; x.hist.push({date:m.date,text:m.type+(m.note?' · '+m.note:''),qty:m.qty}); });
+  const c={}; Object.values(STOCK_BY_KEY).forEach(i=>c[i.key]={moves:0,used:0,pending:0,used30:0,hist:[],hasMoves:false});
+  stockMoves.forEach(m=>{ const x=c[m.key]; if(!x) return; x.moves+=m.qty; x.hasMoves=true; if((m.type==='ใช้'||m.type==='เคลม')&&m.date&&m.date>=d30) x.used30+=-m.qty; x.hist.push({date:m.date,text:m.type+(m.note?' · '+m.note:''),qty:m.qty}); });
   const unread=[];
   [...allOrders,...doneOrders].forEach(o=>{
     if(!o.date||o.date<start) return;
@@ -3163,7 +3285,7 @@ function computeStock(){
       x.hist.push({date:when,text:o.id+' '+o.name+(ov?' (ปรับเอง)':'')+(produced?'':' (รอผลิต)'),qty:-n});
     });
   });
-  STOCK_ITEMS.forEach(i=>{
+  Object.values(STOCK_BY_KEY).forEach(i=>{
     const x=c[i.key];
     x.onHand=x.moves-x.used; x.min=stockMin(i);
     const perDay=x.used30/usedDays; x.days=perDay>0?Math.floor(x.onHand/perDay):null;
@@ -3182,15 +3304,14 @@ function renderStockAll(){
 function renderStockAlert(){
   const el=document.getElementById('stockAlert'); if(!el||!stockCalc) return;
   const need=STOCK_ITEMS.filter(i=>['low','out'].includes(stockCalc.c[i.key].state));
-  const nUn=stockCalc.unread.length;
-  if(!need.length && !nUn){ el.innerHTML=''; return; }
+  if(!need.length){ el.innerHTML=''; return; }
   const go=`switchTab('stock',document.querySelector('.nav-tab[onclick*=stock]'))`;
   el.innerHTML=(need.length?`<div class="stk-alert" onclick="${go}"><b>⚠️ เติมสต๊อก (${need.length} รายการ)</b> <span style="opacity:.7">→ กดดูสต๊อก</span><br>`+
-    need.map(i=>{ const v=stockCalc.c[i.key].onHand; return `<span class="${v<0?'neg':''}">${esc(i.name)} ${v<0?'ขาด '+fmtN(-v)+' '+i.unit+' ❗':'เหลือ '+fmtN(v)+' '+i.unit}</span>`; }).join(' · ')+`</div>`:'')+
-    (nUn?`<div class="stk-alert" style="background:#f3f0ff;border-color:#c9bff2;color:#4A3F82" onclick="${go}">🔎 มี ${nUn} ออเดอร์ที่ระบบอ่านวัสดุไม่ออก (ยังไม่ได้ตัดสต๊อกบางรายการ) → กดดู</div>`:'');
+    need.map(i=>{ const v=stockCalc.c[i.key].onHand; return `<span class="${v<0?'neg':''}">${esc(i.name)} ${v<0?'ขาด '+fmtN(-v)+' '+i.unit+' ❗':'เหลือ '+fmtN(v)+' '+i.unit}</span>`; }).join(' · ')+`</div>`:'');
 }
 const fmtN=n=>(Math.round(n*100)/100).toLocaleString('th-TH');
 let stkEdit=null; // {key, kind}
+let stkShowHidden=false, stkMinEdit='';
 const STK_ACTIONS=[
   {kind:'open', icon:'💧', label:'เปิดขวดใหม่', ink:true},
   {kind:'in',   icon:'➕', label:'รับเข้า'},
@@ -3205,32 +3326,41 @@ function stkEditRowHTML(i,x){
   if(kind==='in') body=`➕ รับเข้า <input class="t-in stk-q" id="stkQ" type="number" min="0" step="any" placeholder="จำนวน"/> ${i.unit} <input class="t-in stk-n" id="stkN" type="text" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)"/>`;
   if(kind==='out') body=`➖ <select class="t-in stk-t" id="stkT"><option value="ของเสีย">ของเสีย</option><option value="ใช้">ใช้กับงานอื่น</option></select> <input class="t-in stk-q" id="stkQ" type="number" min="0" step="any" placeholder="จำนวน"/> ${i.unit} <input class="t-in stk-n" id="stkN" type="text" placeholder="สาเหตุ เช่น พิมพ์เสีย (ไม่ใส่ก็ได้)"/>`;
   if(kind==='count') body=`📋 นับได้จริง <input class="t-in stk-q" id="stkQ" type="number" min="0" step="any" placeholder="${fmtN(expected)}"/> ${i.unit} <span class="stk-hint">นับของในร้านทั้งหมด${x.pending>0?` (ระบบคาดว่ามี ${fmtN(expected)} รวมของที่ออเดอร์ค้างผลิต ${fmtN(x.pending)})`:''}</span>`;
-  return `<tr class="stk-edit-row"><td colspan="5"><div class="stk-edit">${body}
+  return `<tr class="stk-edit-row"><td colspan="6"><div class="stk-edit">${body}
     <button class="exp-add" id="stkSaveBtn" onclick="stockSaveEdit()">${kind==='open'?'ยืนยัน':'บันทึก'}</button>
     <button class="stk-btn" onclick="stkEdit=null;renderStockPage()">ยกเลิก</button></div></td></tr>`;
 }
 function renderStockPage(){
   const st=document.getElementById('stkStart'); if(!st.value) st.value=ymd(stockStart());
   if(!stockLoaded){ document.getElementById('stkTable').innerHTML='<tr><td style="padding:14px;color:var(--text-m)">⏳ กำลังโหลดสต๊อก...</td></tr>'; return; }
+  fillItGroupSel();
   const {c}=stockCalc||computeStock();
-  let h=`<tr><th>รายการ</th><th class="num">คงเหลือ</th><th class="num">เตือนเมื่อ ≤</th><th class="num">ใช้ได้อีก</th><th></th></tr>`;
-  STOCK_GROUPS.forEach(g=>{
-    h+=`<tr class="grp"><td colspan="5">${g}</td></tr>`;
-    STOCK_ITEMS.filter(i=>i.group===g).forEach(i=>{
+  const hid=CUSTOM_STOCK.filter(i=>i.hidden);
+  const hb=document.getElementById('stkHidBtn'); if(hb){ hb.style.display=hid.length?'':'none'; hb.textContent=(stkShowHidden?'🙈 ซ่อนรายการที่เลิกใช้':'👁 รายการที่ซ่อนไว้ ('+hid.length+')'); hb.classList.toggle('on',stkShowHidden); }
+  const shown=stkShowHidden?[...STOCK_ITEMS,...hid]:STOCK_ITEMS;
+  let h=`<tr><th>รายการ</th><th class="num">คงเหลือ</th><th class="num">เตือนเมื่อ ≤</th><th class="num">ใช้ได้อีก</th><th>รับเข้า / ตัดออก</th><th></th></tr>`;
+  [...new Set(shown.map(i=>i.group))].forEach(g=>{
+    h+=`<tr class="grp"><td colspan="6">${g}</td></tr>`;
+    shown.filter(i=>i.group===g).forEach(i=>{
       const x=c[i.key], k=esc(i.key);
-      const btns=STK_ACTIONS.filter(a=>a.ink===undefined||a.ink===!!i.ink).map(a=>
+      const minCell=stkMinEdit===i.key
+        ? `<input class="t-in stk-min on" id="stkMinIn" type="number" min="0" value="${x.min}" onkeydown="if(event.key==='Enter')stkMinOk('${k}');if(event.key==='Escape'){stkMinEdit='';renderStockPage()}"/><button class="stk-okbtn" onclick="stkMinOk('${k}')">OK</button>`
+        : `<span class="stk-minv">${x.min}</span><button class="stk-adj" onclick="stkMinEdit='${k}';renderStockPage()">ปรับ</button>`;
+      const quick=`<input class="t-in stk-pm" data-s="+" type="number" min="0" step="any" placeholder="+ รับเข้า" onkeydown="if(event.key==='Enter')stkQuick(this)"/><input class="t-in stk-pm" data-s="-" type="number" min="0" step="any" placeholder="${i.ink?'− เปิดใช้':'− ตัดออก'}" onkeydown="if(event.key==='Enter')stkQuick(this)"/><button class="stk-okbtn" onclick="stkQuick(this)">OK</button>`;
+      const btns=(i.custom?`<button class="stk-ic" title="แก้ไข / ลบรายการ" aria-label="แก้ไขรายการ" onclick="editStockItem('${k}')">✏️</button>`:'')+STK_ACTIONS.filter(a=>['count','hist'].includes(a.kind)).map(a=>
         `<button class="stk-ic${stkEdit&&stkEdit.key===i.key&&stkEdit.kind===a.kind?' on':''}" title="${a.label}" aria-label="${a.label}" onclick="stockOpen('${k}','${a.kind}')">${a.icon}</button>`).join('');
-      h+=`<tr class="${x.state==='out'?'stk-row-out':x.state==='low'?'stk-row-low':''}">
-        <td><span class="stk-dot stk-${x.state}"></span>${esc(i.name)}${x.state==='none'?' <span style="font-size:10px;color:var(--text-m)">(ยังไม่ได้นับตั้งต้น)</span>':''}</td>
+      h+=`<tr data-k="${k}" class="${i.hidden?'stk-row-hid':x.state==='out'?'stk-row-out':x.state==='low'?'stk-row-low':''}">
+        <td><span class="stk-dot stk-${x.state}"></span>${esc(i.name)}${i.hidden?' <span class="es-tag" style="background:var(--gray-l);color:var(--gray)">ซ่อนอยู่ · กด ✏️ เพื่อเอากลับมา</span>':''}${i.kw?' <span class="es-tag" title="ตัดอัตโนมัติจากคำ: '+esc(i.kw)+'">อัตโนมัติ</span>':''}${i.bar&&i.custom?' <span class="es-tag">กรอกต่อรอบ</span>':''}${x.state==='none'?' <span style="font-size:10px;color:var(--text-m)">(ยังไม่ได้นับตั้งต้น)</span>':''}</td>
         <td class="num" style="font-weight:700">${fmtN(x.onHand)} ${i.unit}</td>
-        <td class="num"><input class="t-in stk-min" type="number" min="0" value="${x.min}" title="เตือนเมื่อเหลือน้อยกว่าหรือเท่ากับ" onchange="saveStockMin('${k}',this.value)"/></td>
+        <td class="num" style="white-space:nowrap">${minCell}</td>
         <td class="num">${i.ink||x.days==null||x.state==='none'?'—':(x.days<=0?'<b style="color:var(--red)">หมดแล้ว</b>':'≈ '+x.days+' วัน')}</td>
+        <td style="white-space:nowrap">${quick}</td>
         <td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
       if(stkEdit&&stkEdit.key===i.key&&stkEdit.kind!=='hist') h+=stkEditRowHTML(i,x);
     });
   });
   document.getElementById('stkTable').innerHTML=h;
-  const q=document.getElementById('stkQ'); if(q) q.focus();
+  const q=document.getElementById('stkQ')||document.getElementById('stkMinIn'); if(q){ q.focus(); if(q.select) q.select(); }
   document.querySelectorAll('#stkTable .stk-q,#stkTable .stk-n').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter') stockSaveEdit(); if(e.key==='Escape'){ stkEdit=null; renderStockPage(); } }));
   renderStockUnread();
   if(stkHistKey) showStockHist(stkHistKey,true);
@@ -3239,6 +3369,25 @@ function stockOpen(key,kind){
   if(kind==='hist'){ showStockHist(key); return; }
   stkEdit=(stkEdit&&stkEdit.key===key&&stkEdit.kind===kind)?null:{key,kind};
   renderStockPage();
+}
+async function stkMinOk(key){
+  const el=document.getElementById('stkMinIn'); const v=toNum(el?el.value:0);
+  stkMinEdit='';
+  await saveStockSetting('min_'+key,String(v),'✅ ตั้งเตือน '+STOCK_BY_KEY[key].name+' ≤ '+v);
+}
+async function stkQuick(btn){
+  const row=btn.closest('tr'), key=row.dataset.k, it=STOCK_BY_KEY[key];
+  const plus=toNum(row.querySelector('.stk-pm[data-s="+"]').value), minus=toNum(row.querySelector('.stk-pm[data-s="-"]').value);
+  if(!(plus>0)&&!(minus>0)){ stkStatus('err','กรอกจำนวนในช่อง + หรือ − ก่อนนะคะ'); return; }
+  const list=[];
+  if(plus>0) list.push({key,type:'รับเข้า',qty:plus,note:''});
+  if(minus>0) list.push({key,type:it.ink?'เปิดใช้':'ตัดออก',qty:-minus,note:''});
+  row.querySelectorAll('button').forEach(b=>b.disabled=true);
+  stkStatus('load','กำลังบันทึก...');
+  try{
+    await postStockMoves(list); renderStockAll();
+    stkStatus('ok','✅ '+it.name+(plus>0?' +'+fmtN(plus):'')+(minus>0?' −'+fmtN(minus):'')+' '+it.unit);
+  }catch(e){ row.querySelectorAll('button').forEach(b=>b.disabled=false); stkStatus('err','❌ '+e.message); }
 }
 async function postStockMoves(list){
   // list: [{key,type,qty,note}] → ส่งทีเดียว (ถ้า Apps Script เก่ายังไม่มี batch จะส่งทีละรายการ)
@@ -3249,7 +3398,7 @@ async function postStockMoves(list){
     j={ok:true};
   }
   if(j&&j.ok===false) throw new Error(j.msg||'บันทึกไม่สำเร็จ');
-  items.forEach(it=>stockMoves.push({date:new Date(),key:it.key,type:it.type,qty:it.qty,note:it.note||'',id:it.id,expId:''}));
+  items.forEach(it=>stockMoves.push({date:new Date(),key:it.key,type:it.type,qty:it.qty,note:it.note||'',id:it.id,expId:it.expId||''}));
 }
 async function stockSaveEdit(){
   if(!stkEdit) return;
@@ -3336,46 +3485,104 @@ function stkStatus(type,msg){
 }
 
 // ── กล่องพัสดุที่ใช้ต่อรอบ (อยู่บนหัวแต่ละรอบในหน้า Dashboard) ──
-const BOX_KEYS=[['box_0','0'],['box_A','A'],['box_B','B'],['box_D-7','D-7']];
+function barItems(){ return STOCK_ITEMS.filter(i=>i.bar); }
 function boxRoundLabel(dt){ return 'รอบส่ง '+String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0')+'/'+String(dt.getFullYear()+543).slice(-2); }
 function boxDoneText(label){
   if(!stockLoaded) return '';
-  const sum={}; stockMoves.filter(m=>m.type==='ใช้'&&m.note===label&&m.key.startsWith('box_')).forEach(m=>sum[m.key]=(sum[m.key]||0)-m.qty);
-  const t=BOX_KEYS.filter(([k])=>sum[k]).map(([k,l])=>l+' '+sum[k]).join(' · ');
+  const sum={}; stockMoves.filter(m=>m.type==='ใช้'&&m.note===label&&STOCK_BY_KEY[m.key]&&STOCK_BY_KEY[m.key].bar).forEach(m=>sum[m.key]=(sum[m.key]||0)-m.qty);
+  const t=Object.entries(sum).filter(([,n])=>n).map(([k,n])=>(STOCK_BY_KEY[k].short||STOCK_BY_KEY[k].name)+' '+n).join(' · ');
   return t?'✅ บันทึกแล้ว: '+t:'';
+}
+function boxBarInner(bid,label){
+  return `<span class="box-bar-lbl">📦 ใช้รอบนี้</span>
+    ${barItems().map(i=>`<label>${esc(i.short||i.name)}<input class="boxbar-q" type="number" min="0" step="1" data-k="${esc(i.key)}" placeholder="0" onkeydown="if(event.key==='Enter')saveBoxBar('${bid}')"/></label>`).join('')}
+    <button class="box-bar-btn" onclick="saveBoxBar('${bid}')">บันทึก</button>
+    <span class="box-bar-done">${boxDoneText(label)}</span>`;
 }
 function boxBarHTML(dt){
   if(!dt) return '';
   const label=boxRoundLabel(dt), bid='bx'+dt.getFullYear()+(dt.getMonth()+1)+dt.getDate();
-  return `<div class="box-bar no-print" id="${bid}" data-label="${label}">
-    <span class="box-bar-lbl">📦 กล่องที่ใช้</span>
-    ${BOX_KEYS.map(([k,l])=>`<label>${l}<input class="boxbar-q" type="number" min="0" step="1" data-k="${k}" placeholder="0" onkeydown="if(event.key==='Enter')saveBoxBar('${bid}')"/></label>`).join('')}
-    <button class="box-bar-btn" onclick="saveBoxBar('${bid}')">บันทึก</button>
-    <span class="box-bar-done">${boxDoneText(label)}</span>
-  </div>`;
+  return `<div class="box-bar no-print" id="${bid}" data-label="${label}">${boxBarInner(bid,label)}</div>`;
 }
-function refreshBoxBars(){ document.querySelectorAll('.box-bar').forEach(el=>{ const d=el.querySelector('.box-bar-done'); if(d) d.textContent=boxDoneText(el.dataset.label); }); }
+function refreshBoxBars(){
+  document.querySelectorAll('.box-bar').forEach(el=>{
+    const typing=[...el.querySelectorAll('.boxbar-q')].some(i=>i.value);
+    const keys=[...el.querySelectorAll('.boxbar-q')].map(i=>i.dataset.k).join(), want=barItems().map(i=>i.key).join();
+    if(!typing && keys!==want) el.innerHTML=boxBarInner(el.id,el.dataset.label);   // มีรายการใหม่ → วาดช่องใหม่
+    else { const d=el.querySelector('.box-bar-done'); if(d) d.textContent=boxDoneText(el.dataset.label); }
+  });
+}
 async function saveBoxBar(bid){
   const el=document.getElementById(bid); if(!el) return;
   const label=el.dataset.label;
   const ins=[...el.querySelectorAll('.boxbar-q')].map(i=>({el:i,key:i.dataset.k,n:Math.round(toNum(i.value))})).filter(x=>x.n>0);
-  if(!ins.length){ showToast('ยังไม่ได้กรอกจำนวนกล่องค่ะ'); return; }
+  if(!ins.length){ showToast('ยังไม่ได้กรอกจำนวนค่ะ'); return; }
   const prev=boxDoneText(label);
-  if(!confirm('บันทึกกล่องที่ใช้ '+label+'\n'+ins.map(x=>STOCK_BY_KEY[x.key].name+' '+x.n+' ใบ').join('\n')+(prev?'\n\n(รอบนี้'+prev.replace('✅ ','')+' — จะบวกเพิ่มจากเดิม)':'')+' ?')) return;
+  if(!confirm('บันทึกของที่ใช้ '+label+'\n'+ins.map(x=>STOCK_BY_KEY[x.key].name+' '+x.n+' '+STOCK_BY_KEY[x.key].unit).join('\n')+(prev?'\n\n(รอบนี้'+prev.replace('✅ ','')+' — จะบวกเพิ่มจากเดิม)':'')+' ?')) return;
   const btn=el.querySelector('.box-bar-btn'); btn.disabled=true; btn.textContent='⏳';
   try{
     await postStockMoves(ins.map(x=>({key:x.key,type:'ใช้',qty:-x.n,note:label})));
     ins.forEach(x=>x.el.value='');
-    renderStockAll(); showToast('✅ บันทึกกล่อง '+label+' แล้ว');
-  }catch(e){ showToast('❌ บันทึกกล่องไม่ได้: '+e.message); }
+    renderStockAll(); showToast('✅ บันทึก '+label+' แล้ว');
+  }catch(e){ showToast('❌ บันทึกไม่ได้: '+e.message); }
   finally{ btn.disabled=false; btn.textContent='บันทึก'; }
+}
+let itEditKey='';
+function fillItGroupSel(selected){
+  const sel=document.getElementById('itGroupSel'); if(!sel) return;
+  const keep=selected!==undefined?selected:(sel.value==='__new'?'__new':sel.value);
+  const groups=[...new Set([...STOCK_GROUPS,'ซอง / ถุง','กระดาษ','อุปกรณ์'])];
+  sel.innerHTML=groups.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')+'<option value="__new">➕ กลุ่มใหม่...</option>';
+  if(keep && [...sel.options].some(o=>o.value===keep)) sel.value=keep; else sel.value='ซอง / ถุง';
+  itGroupChange();
+}
+function itGroupChange(){
+  const sel=document.getElementById('itGroupSel'), inp=document.getElementById('itGroup');
+  if(sel.value==='__new'){ inp.style.display=''; inp.value=''; inp.focus(); } else { inp.style.display='none'; inp.value=sel.value; }
+}
+async function deleteStockItem(){
+  const i=STOCK_BY_KEY[itEditKey]; if(!i||!i.custom) return;
+  if(!confirm('ลบ "'+i.name+'" ออกจากสต๊อกใช่ไหมคะ?\n(รายการจะหายจากทุกหน้า และไม่ตัดสต๊อกอีก)')) return;
+  const name=i.name;
+  await saveStockSetting('item_'+itEditKey,'','🗑 ลบ '+name+' แล้ว');
+  resetItemForm();
+}
+function resetItemForm(){
+  itEditKey=''; ['itName','itUnit','itMin','itKw'].forEach(id=>document.getElementById(id).value=''); fillItGroupSel('ซอง / ถุง');
+  document.getElementById('itDel').style.display='none'; document.getElementById('itCancel').style.display='none';
+  document.getElementById('itemFormTitle').textContent='➕ เพิ่มรายการสต๊อก'; document.getElementById('itSaveBtn').textContent='➕ เพิ่มรายการ';
+}
+function editStockItem(key){
+  const i=STOCK_BY_KEY[key]; if(!i||!i.custom) return;
+  itEditKey=key;
+  document.getElementById('itName').value=i.name; fillItGroupSel(i.group); document.getElementById('itUnit').value=i.unit;
+  document.getElementById('itMin').value=stockMin(i); document.getElementById('itKw').value=i.kw;
+  document.getElementById('itDel').style.display=''; document.getElementById('itCancel').style.display='';
+  document.getElementById('itemFormTitle').textContent='✏️ แก้ไขรายการ: '+i.name; document.getElementById('itSaveBtn').textContent='💾 บันทึกการแก้ไข';
+  document.getElementById('itemFormTitle').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function saveStockItem(){
+  const name=document.getElementById('itName').value.trim();
+  const gs=document.getElementById('itGroupSel').value, group=(gs==='__new'?document.getElementById('itGroup').value.trim():gs)||'อื่นๆ';
+  const unit=document.getElementById('itUnit').value.trim()||'ชิ้น';
+  const min=toNum(document.getElementById('itMin').value||100);
+  const kw=document.getElementById('itKw').value.trim();
+  const bar=itEditKey?!!STOCK_BY_KEY[itEditKey].bar:false, hidden=false;
+  if(!name) return stkStatus('err','ใส่ชื่อรายการก่อนนะคะ');
+  if(!itEditKey && Object.values(STOCK_BY_KEY).some(i=>i.name===name)) return stkStatus('err','มีรายการชื่อ "'+name+'" อยู่แล้วค่ะ');
+  const key=itEditKey||('c_'+Date.now().toString(36));
+  const val=JSON.stringify({name,group,unit,min,kw,bar,hidden});
+  const btn=document.getElementById('itSaveBtn'); btn.disabled=true;
+  await saveStockSetting('item_'+key,val,(itEditKey?'✅ แก้ไข ':'✅ เพิ่ม ')+name+' แล้ว');
+  if(stockSettings['min_'+key]!==undefined && toNum(stockSettings['min_'+key])!==min) await saveStockSetting('min_'+key,String(min),'✅ บันทึกแล้ว');
+  btn.disabled=false; resetItemForm();
 }
 async function saveStockSetting(key,value,okMsg){
   stkStatus('load','กำลังบันทึก...');
   try{
     const j=await scriptPost({action:'setStockSetting',key,value});
     if(j&&j.ok===false){ stkStatus('err','❌ '+(j.msg||'บันทึกไม่สำเร็จ')); return; }
-    stockSettings[key]=value; renderStockAll(); stkStatus('ok',okMsg);
+    stockSettings[key]=value; if(key.startsWith('item_')) rebuildStockItems(); renderStockAll(); stkStatus('ok',okMsg);
   }catch(e){ stkStatus('err','เชื่อมต่อไม่ได้: '+e.message); }
 }
 function saveStockMin(key,v){ saveStockSetting('min_'+key,String(toNum(v)),'✅ ตั้งค่าเตือน '+STOCK_BY_KEY[key].name+' ≤ '+toNum(v)); }
@@ -3385,11 +3592,218 @@ function saveStockStart(){
   saveStockSetting('_start',D+'/'+M+'/'+Y,'✅ นับออเดอร์ตั้งแต่รอบส่ง '+D+'/'+M+'/'+Y);
 }
 
+// ════════ คอน / อีเว้นท์ (แถบซ้ายหน้า Dashboard) ════════
+// ชีต "อีเว้นท์": A=id B=ชื่องาน C=วันแรก D=วันสุดท้าย (ไม่ใส่ = วันเดียว) E=บันทึกเมื่อ — ทุกเครื่องเห็นเหมือนกัน
+const EV_LEAD={bkk:2, up:4};   // ขนส่ง: กทม. 1–2 วัน · ตจว. 2–4 วัน → ต้องส่งก่อนวันงานกี่วัน
+let events=[], evEditId=null;
+async function loadEvents(){
+  try{
+    const v=await sheetValues("'อีเว้นท์'!A2:D");
+    events=(v||[]).map(r=>{ const date=parseDate(r[2]); let end=parseDate(r[3]); if(!end||(date&&end<date)) end=date;
+      return {id:(r[0]||'').trim(),name:(r[1]||'').trim(),date,end}; }).filter(e=>e.id&&e.name&&e.date);
+  }catch(e){}
+  renderEvents();
+}
+const evDay=d=>{ const x=new Date(d); x.setHours(0,0,0,0); return x; };
+const evFmt=d=>['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getDay()]+' '+d.getDate()+' '+TH_M[d.getMonth()]+' '+String(d.getFullYear()+543).slice(-2);
+function evLastRound(cutoff){ // รอบส่งที่มีในระบบ (จากออเดอร์ที่ยังไม่เสร็จ) ที่วันไม่เกิน cutoff
+  const t=evDay(new Date());
+  const ds=[...new Set(allOrders.filter(o=>o.date&&o.date>=t&&o.date<=cutoff).map(o=>+evDay(o.date)))].sort((a,b)=>b-a);
+  return ds.length?new Date(ds[0]):null;
+}
+function renderEvents(){
+  const el=document.getElementById('evList'); if(!el) return;
+  const today=evDay(new Date());
+  const list=events.filter(e=>evDay(e.end||e.date)>=today).sort((a,b)=>a.date-b.date);
+  if(!list.length){ el.innerHTML='<div class="ev-empty">ยังไม่มีงานที่จะถึง กด + เพิ่ม ได้เลย</div>'; return; }
+  el.innerHTML=list.map(e=>{
+    const d=evDay(e.date), end=evDay(e.end||e.date), days=Math.round((d-today)/86400000);
+    const nDays=Math.round((end-d)/86400000)+1;
+    const range=nDays>1?(d.getMonth()===end.getMonth()?['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getDay()]+' '+d.getDate():evFmt(d).replace(/ \d+$/,''))+' – '+evFmt(end)+` (${nDays} วัน)`:evFmt(d);
+    const when=days>0?'อีก '+days+' วัน':days===0?'วันนี้!':'กำลังจัด (วันที่ '+(1-days)+'/'+nDays+')';
+    const bkk=new Date(d); bkk.setDate(d.getDate()-EV_LEAD.bkk);
+    const up=new Date(d); up.setDate(d.getDate()-EV_LEAD.up);
+    const ship=(lbl,c)=>{ const late=c<today; const r=late?null:evLastRound(c);
+      return `<div>${lbl} ส่งภายใน <b>${evFmt(c)}</b>${late?' <span class="ev-late">· ไม่ทันแล้ว</span>':r?` · รอบ ${r.getDate()} ${TH_M[r.getMonth()]} ทัน`:''}</div>`; };
+    const cls=days<=7?'u1':days<=14?'u2':'';
+    return `<div class="ev-item ${cls}" onclick="evOpen('${esc(e.id)}')" title="กดเพื่อแก้ไข / ลบ">
+      <div class="ev-name">${esc(e.name)}</div>
+      <div class="ev-when">${range} · <b>${when}</b></div>
+      ${days<0?'':`<div class="ev-ship">${ship('🏙 กทม.',bkk)}${ship('🚚 ตจว.',up)}</div>`}
+    </div>`;
+  }).join('');
+}
+function evOpen(id){
+  const f=document.getElementById('evForm');
+  if(evEditId===id && f.innerHTML){ evEditId=null; f.innerHTML=''; return; }
+  evEditId=id; const e=events.find(x=>x.id===id);
+  f.innerHTML=`<div class="ev-formbox">
+    <input class="t-in" id="evName" placeholder="ชื่อคอน / งาน" value="${e?esc(e.name):''}"/>
+    <label class="ev-lbl">วันแรก<input class="t-in" id="evDate" type="date" value="${e?ymd(e.date):''}"/></label>
+    <label class="ev-lbl">วันสุดท้าย <small>(จัดวันเดียวไม่ต้องใส่)</small><input class="t-in" id="evEnd" type="date" value="${e&&e.end&&+e.end!==+e.date?ymd(e.end):''}"/></label>
+    <div class="row">
+      ${e?`<button style="background:#fff;color:var(--red);border:1px solid rgba(163,45,45,.3);margin-right:auto" onclick="evDelete('${esc(e.id)}')">ลบ</button>`:''}
+      <button style="background:#fff;color:var(--text-m);border:1px solid var(--border)" onclick="evEditId=null;document.getElementById('evForm').innerHTML=''">ยกเลิก</button>
+      <button style="background:var(--acc-green);color:#fff" id="evSaveBtn" onclick="evSave()">${e?'บันทึก':'เพิ่ม'}</button>
+    </div></div>`;
+  document.getElementById('evName').focus();
+}
+async function evSave(){
+  const name=document.getElementById('evName').value.trim(), dv=document.getElementById('evDate').value, ev2=document.getElementById('evEnd').value;
+  if(!name||!dv){ showToast('ใส่ชื่องานและวันแรกก่อนนะคะ'); return; }
+  if(ev2 && ev2<dv){ showToast('วันสุดท้ายต้องไม่ก่อนวันแรกนะคะ'); return; }
+  const th=v=>{ const [Y,M,D]=v.split('-'); return D+'/'+M+'/'+Y; };
+  const date=th(dv), endDate=ev2&&ev2!==dv?th(ev2):'', id=evEditId||('V'+Date.now().toString(36));
+  const btn=document.getElementById('evSaveBtn'); btn.disabled=true; btn.textContent='⏳';
+  try{
+    const j=await scriptPost({action:'saveEvent',id,name,date,endDate});
+    if(j&&j.ok===false) throw new Error(j.msg||'บันทึกไม่สำเร็จ');
+    events=events.filter(x=>x.id!==id); events.push({id,name,date:parseDate(date),end:parseDate(endDate||date)});
+    evEditId=null; document.getElementById('evForm').innerHTML=''; renderEvents(); showToast('✅ บันทึก '+name+' แล้ว');
+  }catch(e){ btn.disabled=false; btn.textContent='บันทึก'; showToast('❌ บันทึกไม่ได้: '+e.message); }
+}
+async function evDelete(id){
+  const e=events.find(x=>x.id===id); if(!e||!confirm('ลบ "'+e.name+'" ใช่ไหมคะ?')) return;
+  try{
+    const j=await scriptPost({action:'deleteEvent',id});
+    if(j&&j.ok===false) throw new Error(j.msg||'ลบไม่สำเร็จ');
+    events=events.filter(x=>x.id!==id); evEditId=null; document.getElementById('evForm').innerHTML=''; renderEvents(); showToast('🗑 ลบแล้ว');
+  }catch(err){ showToast('❌ ลบไม่ได้: '+err.message); }
+}
+
+// ════════ เคลม ════════
+// ชีต "เคลม": A=id B=วันที่ C=รหัสออเดอร์ D=ชื่อลูกค้า E=สาเหตุ F=สินค้า G=วิธีแก้ H=คืนเงิน I=หมายเหตุ J=ขนส่ง K=บันทึกเมื่อ
+// วัสดุที่ใช้ทำใหม่ → ตัดสต๊อก (ชีตสต๊อกเคลื่อนไหว ประเภท "เคลม" ผูก id เคลมในคอลัมน์ H) ลบเคลม = คืนสต๊อก
+const CLAIM_REASONS=['สีเพี้ยน','ฟิล์ม/เคลือบลอก มีฟอง','ตัดเบี้ยว / ตัดผิด','พิมพ์ผิดไฟล์ / ผิดขนาด','ของขาด / ส่งไม่ครบ','ส่งผิดออเดอร์','ขนส่งทำเสียหาย','พัสดุหาย','อื่นๆ'];
+const CLAIM_PRODUCTS=['งานอัดรูป','Photocard','สติ๊กเกอร์ Die-cut','จัดเซ็ตสติ๊กเกอร์','Memo Pad','พวงกุญแจ','Giveaway','อื่นๆ'];
+const CLAIM_FIX=['ทำใหม่ส่งให้','คืนเงินบางส่วน','คืนเงินทั้งหมด','อื่นๆ'];
+let claims=[], claimRange='thisMonth';
+async function loadClaims(){
+  try{
+    const v=await sheetValues("'เคลม'!A2:J");
+    claims=(v||[]).map(r=>({id:(r[0]||'').trim(),date:parseDate(r[1]),orderId:(r[2]||'').trim(),name:(r[3]||'').trim(),reason:(r[4]||'').trim(),product:(r[5]||'').trim(),fix:(r[6]||'').trim(),refund:toNum(r[7]),note:(r[8]||'').trim(),carrier:(r[9]||'').trim()})).filter(c=>c.id);
+  }catch(e){}
+  if(document.getElementById('page-claim').classList.contains('active')) renderClaimPage();
+}
+function clOpt(list,sel){ return list.map(x=>`<option value="${esc(x)}"${x===sel?' selected':''}>${esc(x)}</option>`).join(''); }
+function claimFindOrder(id){
+  id=String(id||'').trim().toUpperCase(); if(!id) return null;
+  const all=[...allOrders,...doneOrders].filter(o=>o.id.toUpperCase()===id);
+  return all.length?all[all.length-1]:null;
+}
+function claimLookup(){
+  const inp=document.getElementById('clOrder'); lockPT(inp);
+  const o=claimFindOrder(inp.value), el=document.getElementById('clOrderInfo');
+  if(!inp.value||inp.value==='PT-'){ el.textContent=''; return; }
+  el.innerHTML=o?`✅ ${esc(o.name)} · รอบส่ง ${fmtDate(o.date)} · ${esc(o.carrier||'SPX')}`:'<span style="color:var(--amber)">ไม่พบรหัสนี้ในระบบ (บันทึกได้ แต่จะไม่มีชื่อ/ขนส่ง)</span>';
+}
+function claimAddMat(){
+  const rows=document.getElementById('clMats'), k=document.getElementById('clMatKey').value;
+  if([...rows.querySelectorAll('.es-row')].some(r=>r.dataset.k===k)) return;
+  rows.insertAdjacentHTML('beforeend',esRowHTML(k,1,1).replace('</span></div>','</span><button type="button" class="cat-del" style="height:28px;width:28px" onclick="this.parentElement.remove()">✕</button></div>'));
+  rows.lastElementChild.querySelector('input').select();
+}
+function renderClaimPage(){
+  const f=document.getElementById('clFormBody');
+  if(!f.dataset.ready){
+    const t=new Date();
+    document.getElementById('clDate').value=ymd(t);
+    document.getElementById('clReason').innerHTML=clOpt(CLAIM_REASONS);
+    document.getElementById('clProduct').innerHTML=clOpt(CLAIM_PRODUCTS);
+    document.getElementById('clFix').innerHTML=clOpt(CLAIM_FIX);
+    f.dataset.ready='1';
+  }
+  const mk=document.getElementById('clMatKey'), keep=mk.value;
+  mk.innerHTML=STOCK_GROUPS.filter(g=>g!=='หมึก').map(g=>`<optgroup label="${esc(g)}">`+STOCK_ITEMS.filter(i=>i.group===g).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('')+'</optgroup>').join('');
+  if(keep) mk.value=keep;
+  renderClaimStats(); renderClaimList();
+}
+async function saveClaim(){
+  const orderId=document.getElementById('clOrder').value.trim().toUpperCase();
+  if(!/^PT-\d{3,}$/.test(orderId)) return claimStatus('err','ใส่รหัสออเดอร์ที่เคลมก่อนนะคะ (PT-XXXXX)');
+  const dv=document.getElementById('clDate').value; if(!dv) return claimStatus('err','เลือกวันที่ก่อนนะคะ');
+  const [Y,M,D]=dv.split('-'), date=D+'/'+M+'/'+Y;
+  const o=claimFindOrder(orderId);
+  const c={id:'K'+Date.now().toString(36),date,orderId,name:o?o.name:'',reason:document.getElementById('clReason').value,product:document.getElementById('clProduct').value,
+    fix:document.getElementById('clFix').value,refund:toNum(document.getElementById('clRefund').value),note:document.getElementById('clNote').value.trim(),carrier:o?(o.carrier||'SPX'):''};
+  const mats=[...document.querySelectorAll('#clMats .es-row')].map(r=>({key:r.dataset.k,n:toNum(r.querySelector('input').value)})).filter(x=>x.n>0);
+  const btn=document.getElementById('clSaveBtn'); btn.disabled=true; claimStatus('load','กำลังบันทึก...');
+  try{
+    const j=await scriptPost({action:'saveClaim',...c});
+    if(j&&j.ok===false) throw new Error(j.msg||'บันทึกไม่สำเร็จ');
+    if(mats.length){
+      await postStockMoves(mats.map(x=>({key:x.key,type:'เคลม',qty:-x.n,note:'เคลม '+orderId+' · '+c.reason,expId:c.id})));
+      renderStockAll();
+    }
+    claims.push({...c,date:parseDate(date)});
+    ['clOrder','clRefund','clNote'].forEach(id=>document.getElementById(id).value=''); document.getElementById('clOrderInfo').textContent='';
+    document.getElementById('clMats').innerHTML='';
+    renderClaimPage(); claimStatus('ok','✅ บันทึกเคลม '+orderId+(mats.length?' + ตัดสต๊อก '+mats.length+' รายการ':'')+' แล้ว');
+  }catch(e){ claimStatus('err','❌ '+e.message); }
+  finally{ btn.disabled=false; }
+}
+async function deleteClaim(id){
+  const c=claims.find(x=>x.id===id); if(!c) return;
+  const linked=stockMoves.filter(m=>m.expId===id);
+  if(!confirm(`ลบเคลม ${c.orderId} (${c.reason}) ใช่ไหมคะ?`+(linked.length?'\n(วัสดุที่ตัดไปจะคืนเข้าสต๊อก)':''))) return;
+  claimStatus('load','กำลังลบ...');
+  try{
+    const j=await scriptPost({action:'deleteClaim',id});
+    if(j&&j.ok===false) throw new Error(j.msg||'ลบไม่สำเร็จ');
+    claims=claims.filter(x=>x.id!==id); stockMoves=stockMoves.filter(m=>m.expId!==id);
+    renderStockAll(); renderClaimPage(); claimStatus('ok','🗑 ลบแล้ว');
+  }catch(e){ claimStatus('err','❌ '+e.message); }
+}
+function claimStatus(type,msg){
+  const bar=document.getElementById('clStatus'),dot=document.getElementById('clDot');
+  bar.className='t-st show t-st-'+(type==='ok'?'ok':type==='err'?'err':'load');
+  dot.className='t-dot t-dot-'+(type==='ok'?'ok':type==='err'?'err':'load');
+  document.getElementById('clMsg').textContent=msg;
+  if(type==='ok'){ clearTimeout(bar._t); bar._t=setTimeout(()=>bar.className='t-st',3500); }
+}
+function setClaimRange(r){ claimRange=r; document.querySelectorAll('#clSeg button').forEach(b=>b.classList.toggle('on',b.dataset.r===r)); renderClaimStats(); renderClaimList(); }
+function claimBounds(){
+  const n=new Date(), y=n.getFullYear(), m=n.getMonth();
+  if(claimRange==='thisMonth') return [new Date(y,m,1),new Date(y,m+1,1),'เดือน'+TH_M[m]];
+  if(claimRange==='lastMonth') return [new Date(y,m-1,1),new Date(y,m,1),'เดือน'+TH_M[(m+11)%12]];
+  if(claimRange==='thisYear') return [new Date(y,0,1),new Date(y+1,0,1),'ปี '+(y+543)];
+  return [new Date(1900,0,1),new Date(3000,0,1),'ทั้งหมด'];
+}
+function renderClaimStats(){
+  const [st,en,label]=claimBounds();
+  const list=claims.filter(c=>c.date&&c.date>=st&&c.date<en);
+  const ordersN=[...allOrders,...doneOrders].filter(o=>o.date&&o.date>=st&&o.date<en).length;
+  const refund=list.reduce((a,c)=>a+c.refund,0);
+  const remake=list.filter(c=>c.fix==='ทำใหม่ส่งให้').length;
+  document.getElementById('clKpis').innerHTML=
+    `<div class="st-kpi"><div class="v">${list.length}</div><div class="l">เคลม ${label}</div></div>`+
+    `<div class="st-kpi"><div class="v ${ordersN&&list.length/ordersN>0.03?'v-neg':''}">${ordersN?(list.length/ordersN*100).toFixed(1)+'%':'—'}</div><div class="l">อัตราเคลม (จาก ${ordersN} ออเดอร์ตามรอบส่ง)</div></div>`+
+    `<div class="st-kpi"><div class="v">${remake}</div><div class="l">ทำใหม่ส่งให้</div></div>`+
+    `<div class="st-kpi"><div class="v v-neg">${baht(refund)}</div><div class="l">คืนเงินรวม</div></div>`;
+  const tbl=(title,key)=>{
+    const m={}; list.forEach(c=>{ const k=c[key]||'—'; m[k]=(m[k]||0)+1; });
+    const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...rows.map(r=>r[1]));
+    return `<div class="cl-col"><div class="cl-h">${title}</div>`+(rows.length?`<table class="st-table">${rows.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num" style="width:40px">${n}</td><td style="width:40%"><div class="st-barbg"><div class="st-bar" style="width:${n/mx*100}%;background:var(--red)"></div></div></td></tr>`).join('')}</table>`:'<div class="ev-empty">ยังไม่มีเคลม</div>')+`</div>`;
+  };
+  document.getElementById('clBreak').innerHTML=tbl('สาเหตุ','reason')+tbl('สินค้า','product')+tbl('ขนส่ง','carrier');
+}
+function renderClaimList(){
+  const [st,en]=claimBounds();
+  const list=claims.filter(c=>c.date&&c.date>=st&&c.date<en).sort((a,b)=>b.date-a.date);
+  document.getElementById('clList').innerHTML=list.length?
+    `<tr><th>วันที่</th><th>ออเดอร์</th><th>สาเหตุ</th><th>สินค้า</th><th>วิธีแก้</th><th class="num">คืนเงิน</th><th>วัสดุที่ตัด</th><th></th></tr>`+
+    list.map(c=>{ const mats=stockMoves.filter(m=>m.expId===c.id).map(m=>(STOCK_BY_KEY[m.key]?STOCK_BY_KEY[m.key].name:m.key)+' '+fmtN(-m.qty)).join(', ');
+      return `<tr><td style="white-space:nowrap">${fmtDate(c.date)}</td><td style="white-space:nowrap"><b>${esc(c.orderId)}</b><br><span style="font-size:11px;color:var(--text-m)">${esc(c.name)}</span></td><td>${esc(c.reason)}${c.note?`<br><span style="font-size:11px;color:var(--text-m)">${esc(c.note)}</span>`:''}</td><td>${esc(c.product)}</td><td>${esc(c.fix)}</td><td class="num">${c.refund?baht(c.refund):'—'}</td><td style="font-size:11px">${esc(mats)||'—'}</td><td><button class="exp-del" onclick="deleteClaim('${esc(c.id)}')">ลบ</button></td></tr>`; }).join('')
+    :'<tr><td style="padding:14px;color:var(--text-m)">ยังไม่มีเคลมในช่วงนี้</td></tr>';
+}
+
 // ════════ INIT ════════
 loadData();
 renderCatRows();
 loadExpenses();
 loadStock();
+loadEvents();
+loadClaims();
 </script>
 
 </body>
