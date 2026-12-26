@@ -580,6 +580,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 .st-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
 .st-ok{background:var(--green-l);color:var(--green)}.st-amb{background:#fff4d6;color:#a06a00}
 .st-red{background:var(--red-l);color:var(--red)}.st-neg{background:var(--red);color:#fff}.st-none{background:var(--gray-l);color:var(--text-m);font-weight:500}
+.stk-sub{font-size:10px;font-weight:400;color:var(--text-m)}
 .stk-minv{font-family:var(--mono);font-size:12px;margin-right:6px}
 .stk-adj{border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;padding:2px 8px;font-size:10px;font-family:var(--sans);color:var(--text-m)}
 .stk-adj:hover{background:var(--gray-l);color:var(--text)}
@@ -3156,8 +3157,8 @@ const BASE_STOCK_ITEMS=[
   {key:'bag_seal',name:'ถุงซีล',group:'ซอง / ถุง',unit:'ใบ',min:100},
   {key:'bag_glue',name:'ซองฝากาว',group:'ซอง / ถุง',unit:'ใบ',min:100},
   {key:'chain',name:'โซ่พวงกุญแจ',group:'อุปกรณ์',unit:'เส้น',min:100},
-  {key:'pb_ring',name:'สันเกลียวใส',group:'Photobook',unit:'อัน',min:100},
-  {key:'pb_clear',name:'แผ่นใส A4',group:'Photobook',unit:'แผ่น',min:100},
+  {key:'pb_ring',name:'สันเกลียวใส',group:'Photobook',unit:'อัน',min:100,perBook:3},
+  {key:'pb_clear',name:'แผ่นใส A4',group:'Photobook',unit:'แผ่น',min:100,perBook:2},
   {key:'box_0',name:'กล่องพัสดุ ไซซ์ 0',short:'กล่อง 0',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
   {key:'box_A',name:'กล่องพัสดุ ไซซ์ A',short:'กล่อง A',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
   {key:'box_B',name:'กล่องพัสดุ ไซซ์ B',short:'กล่อง B',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
@@ -3341,7 +3342,7 @@ function renderStockAlert(){
   if(!need.length){ el.innerHTML=''; return; }
   const go=`switchTab('stock',document.querySelector('.nav-tab[onclick*=stock]'))`;
   el.innerHTML=(need.length?`<div class="stk-alert" onclick="${go}"><b>⚠️ เติมสต๊อก (${need.length} รายการ)</b> <span style="opacity:.7">→ กดดูสต๊อก</span><br>`+
-    need.map(i=>{ const v=stockCalc.c[i.key].onHand; return `<span class="${v<0?'neg':''}">${esc(i.name)} ${v<0?'ขาด '+fmtN(-v)+' '+i.unit+' ❗':'เหลือ '+fmtN(v)+' '+i.unit}</span>`; }).join(' · ')+`</div>`:'');
+    need.map(i=>{ const v=stockCalc.c[i.key].onHand, bk=i.perBook&&v>=0?' (≈ '+fmtN(Math.floor(v*i.perBook))+' เล่ม)':''; return `<span class="${v<0?'neg':''}">${esc(i.name)} ${v<0?'ขาด '+fmtN(-v)+' '+i.unit+' ❗':'เหลือ '+fmtN(v)+' '+i.unit+bk}</span>`; }).join(' · ')+`</div>`:'');
 }
 const fmtN=n=>(Math.round(n*100)/100).toLocaleString('th-TH');
 let stkEdit=null; // {key, kind}
@@ -3380,12 +3381,12 @@ function renderStockPage(){
       const minCell=stkMinEdit===i.key
         ? `<input class="t-in stk-min on" id="stkMinIn" type="number" min="0" value="${x.min}" onkeydown="if(event.key==='Enter')stkMinOk('${k}');if(event.key==='Escape'){stkMinEdit='';renderStockPage()}"/><button class="stk-okbtn" onclick="stkMinOk('${k}')">OK</button>`
         : `<span class="stk-minv">${x.min}</span><button class="stk-adj" onclick="stkMinEdit='${k}';renderStockPage()">ปรับ</button>`;
-      const quick=`<input class="t-in stk-pm" data-s="+" type="number" min="0" step="any" placeholder="+ รับเข้า" onkeydown="if(event.key==='Enter')stkQuick(this)"/><input class="t-in stk-pm" data-s="-" type="number" min="0" step="any" placeholder="${i.ink?'− เปิดใช้':'− ตัดออก'}" onkeydown="if(event.key==='Enter')stkQuick(this)"/><button class="stk-okbtn" onclick="stkQuick(this)">OK</button>`;
+      const quick=`<input class="t-in stk-pm" data-s="+" type="number" min="0" step="any" placeholder="+ รับเข้า${i.perBook?' ('+i.unit+')':''}" onkeydown="if(event.key==='Enter')stkQuick(this)"/><input class="t-in stk-pm" data-s="-" type="number" min="0" step="any" placeholder="${i.ink?'− เปิดใช้':'− ตัดออก'}${i.perBook?' ('+i.unit+')':''}" onkeydown="if(event.key==='Enter')stkQuick(this)"/><button class="stk-okbtn" onclick="stkQuick(this)">OK</button>`;
       const btns=(i.custom?`<button class="stk-ic" title="แก้ไข / ลบรายการ" aria-label="แก้ไขรายการ" onclick="editStockItem('${k}')">✏️</button>`:'')+STK_ACTIONS.filter(a=>['count','hist'].includes(a.kind)).map(a=>
         `<button class="stk-ic${stkEdit&&stkEdit.key===i.key&&stkEdit.kind===a.kind?' on':''}" title="${a.label}" aria-label="${a.label}" onclick="stockOpen('${k}','${a.kind}')">${a.icon}</button>`).join('');
       h+=`<tr data-k="${k}" class="${i.hidden?'stk-row-hid':x.state==='out'?'stk-row-out':x.state==='low'?'stk-row-low':''}">
         <td><span class="stk-dot stk-${x.state}"></span>${esc(i.name)}${i.hidden?' <span class="es-tag" style="background:var(--gray-l);color:var(--gray)">ซ่อนอยู่ · กด ✏️ เพื่อเอากลับมา</span>':''}${i.kw?' <span class="es-tag" title="ตัดอัตโนมัติจากคำ: '+esc(i.kw)+'">อัตโนมัติ</span>':''}${i.bar&&i.custom?' <span class="es-tag">กรอกต่อรอบ</span>':''}${x.state==='none'?' <span style="font-size:10px;color:var(--text-m)">(ยังไม่ได้นับตั้งต้น)</span>':''}</td>
-        <td class="num" style="font-weight:700">${fmtN(x.onHand)} ${i.unit}</td>
+        <td class="num" style="font-weight:700">${i.perBook?`≈ ${fmtN(Math.floor(x.onHand*i.perBook))} เล่ม<div class="stk-sub">(${fmtN(x.onHand)} ${i.unit})</div>`:fmtN(x.onHand)+' '+i.unit}</td>
         <td class="num" style="white-space:nowrap">${minCell}</td>
         <td>${stkStatusChip(i,x)}</td>
         <td style="white-space:nowrap">${quick}</td>
