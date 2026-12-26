@@ -577,6 +577,9 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 .stk-min{width:70px!important;padding:3px 6px!important;font-size:12px!important;text-align:right;font-family:var(--mono)}
 .stk-btn{border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;padding:3px 7px;font-size:11px;font-family:var(--sans);margin-left:3px}
 .stk-btn:hover{background:var(--gray-l)}
+.st-chip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.st-ok{background:var(--green-l);color:var(--green)}.st-amb{background:#fff4d6;color:#a06a00}
+.st-red{background:var(--red-l);color:var(--red)}.st-neg{background:var(--red);color:#fff}.st-none{background:var(--gray-l);color:var(--text-m);font-weight:500}
 .stk-minv{font-family:var(--mono);font-size:12px;margin-right:6px}
 .stk-adj{border:1px solid var(--border);background:var(--surface);border-radius:6px;cursor:pointer;padding:2px 8px;font-size:10px;font-family:var(--sans);color:var(--text-m)}
 .stk-adj:hover{background:var(--gray-l);color:var(--text)}
@@ -662,13 +665,14 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
 .box-form .t-lbl{margin-bottom:4px}.box-form .box-q{text-align:right;font-family:var(--mono)}
 @media(max-width:700px){.box-form{grid-template-columns:1fr 1fr}}
 /* ===== รายรับ–รายจ่าย ===== */
-.exp-form{display:grid;grid-template-columns:150px 1fr 1fr 130px auto;gap:8px;align-items:end}
+.exp-form{display:grid;grid-template-columns:150px 140px 1fr 1fr 130px auto;gap:8px;align-items:end}
 @media(max-width:700px){.exp-form{grid-template-columns:1fr 1fr}}
 .exp-form .t-lbl{margin-bottom:4px}
 .exp-add{background:var(--acc-green);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .exp-add:disabled{background:var(--border);color:var(--text-m);cursor:not-allowed}
 .exp-chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--border);border-radius:99px;padding:3px 4px 3px 11px;font-size:12px;margin:0 6px 6px 0;background:var(--bg)}
 .exp-chip button{border:none;background:none;color:var(--red);cursor:pointer;font-size:12px;padding:0 5px}
+.exp-mon{width:auto!important;padding:3px 6px!important;font-family:var(--sans);background:var(--surface);cursor:pointer;font-size:11px!important;border:1px solid var(--border)!important;border-radius:6px!important}
 .exp-del{border:1px solid var(--border);background:var(--surface);border-radius:6px;color:var(--red);cursor:pointer;padding:2px 8px;font-size:11px}
 .v-pos{color:var(--green)}.v-neg{color:var(--red)}
 .exp-catbox{margin-top:12px;font-size:12px}
@@ -902,7 +906,8 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--pink);cursor:poin
       <div class="st-h">➕ เพิ่มรายจ่าย</div>
       <div class="st-sub">ใส่ทีละรายการ หรือรวมยอดทั้งเดือนเป็นรายการเดียวก็ได้</div>
       <div class="exp-form">
-        <div><div class="t-lbl">วันที่</div><input class="t-in" type="date" id="expDate"/></div>
+        <div><div class="t-lbl">วันที่ซื้อ/จ่าย</div><input class="t-in" type="date" id="expDate" oninput="this.dataset.user='1';expSyncMonth()"/></div>
+        <div><div class="t-lbl">นับเป็นรายจ่ายเดือน</div><select class="t-in" id="expAcct" onchange="this.dataset.user='1'"></select></div>
         <div><div class="t-lbl">หมวด</div><select class="t-in" id="expCat"></select></div>
         <div><div class="t-lbl">รายละเอียด (ไม่ใส่ก็ได้)</div><input class="t-in" type="text" id="expNote" placeholder="เช่น กระดาษ RC 4x6 2 กล่อง"/></div>
         <div><div class="t-lbl">ยอดเงิน (฿)</div><input class="t-in" type="number" inputmode="decimal" min="0" step="any" id="expAmt" placeholder="0" style="text-align:right;font-family:var(--mono)" onkeydown="if(event.key==='Enter')addExpense()"/></div>
@@ -2075,15 +2080,14 @@ async function pushOrderAs(orderId,name,money,prefix){
   }catch(e){showPStatus('err','เชื่อมต่อไม่ได้: '+e.message);}
   finally{document.getElementById('btnPush').disabled=false;}
 }
-// ════════ เช็ครหัสออเดอร์ซ้ำ (เฉพาะออเดอร์ที่รับในปีนี้) ════════
+// ════════ เช็ครหัสออเดอร์ซ้ำ (ทั้งชีต) ════════
 async function checkOrderIdDup(){
   const orderId=document.getElementById('pOrderId').value.trim();
   const warn=document.getElementById('orderIdDupWarn');
   if(!orderId||!/^PT-\d{5}$/.test(orderId)){ if(warn) warn.style.display='none'; return false; }
   try{
     const rows=await fetchOrderRows();
-    const year=new Date().getFullYear();
-    const dup=rows.some(r=>String(r[6]||'').trim()===orderId && orderYear(r)===year);
+    const dup=rows.some(r=>String(r[6]||'').trim()===orderId);
     if(warn) warn.style.display=dup?'block':'none';
     return dup;
   }catch(e){ if(warn) warn.style.display='none'; return false; }
@@ -2099,7 +2103,7 @@ function shortDate(v){
 function genMsg(){const orderId=document.getElementById('pOrderId').value.trim()||'PT-XXXXX',shipDate=shortDate(document.getElementById('pShipDate').value.trim());const carrierVal=document.getElementById('pCarrier').value;const carrierTxt=carrierVal==='LALAMOVE'?'🛵 ขนส่ง : แมสเซ็นเจอร์':carrierVal==='FLASH'?'⚡ ขนส่ง : Flash':'🚚 ขนส่ง : SPX';const reviewVal=document.getElementById('pAllowReview').value;const reviewTxt=reviewVal==='TRUE'?'✅ อนุญาตให้นำรูปสินค้าไปใช้รีวิวนะคะ':'❌ ไม่อนุญาตให้นำรูปสินค้าไปใช้รีวิวนะคะ';document.getElementById('msgOut').value=`ขอบคุณมาก ๆ เลยน้าค้าที่อุดหนุน 🌷  \n☁️ รับออเดอร์เรียบร้อยแล้วค่ะ\nตรวจสอบไฟล์ + ยอดชำระครบแล้วน้า ตอนนี้งานเข้าสู่คิวผลิตเรียบร้อยแล้วค่ะ 🎉\n\n📌 หลังชำระเงินแล้ว ออเดอร์จะเข้าสู่คิวผลิตทันที\nจึงขออนุญาตไม่รับยกเลิกหรือคืนเงินนะคะ 🫶🏻\n\n✉️   รหัสออเดอร์ : ${orderId}\n📦 รอบจัดส่ง : ${shipDate}\n${carrierTxt}\n${reviewTxt}\n🔔 เลขพัสดุ + รูปสินค้าจริง จะแจ้งช่วง 22:00 น. เป็นต้นไปค่ะ\n\n🏡   ติดตามสถานะออเดอร์ได้ที่\nhttps://photolovertamsung.github.io/polaroid-tracking/index.html?code=${orderId}\n\nหากมีอะไรสงสัย ทักหาบลูได้เลยน้า 💙`;}
 function copyMsg(){const ta=document.getElementById('msgOut');if(!ta.value)genMsg();const btn=document.getElementById('btnCopyMsg');navigator.clipboard?.writeText(ta.value).then(()=>{btn.textContent='✅ คัดลอกแล้ว';setTimeout(()=>{btn.textContent='📋 คัดลอก';},2000);}).catch(()=>{ta.select();document.execCommand('copy');btn.textContent='✅ คัดลอกแล้ว';setTimeout(()=>{btn.textContent='📋 คัดลอก';},2000);});}
 function lockPT(el){let v=el.value;if(!v.startsWith('PT-'))v='PT-';v='PT-'+v.slice(3).replace(/[^0-9]/g,'').slice(0,5);el.value=v;}
-// ════════ รหัสออเดอร์: เริ่มนับ PT-00001 ใหม่ทุกปี (ปีตาม "วันที่ขาย" คอลัมน์ V; แถวที่ไม่มี V ใช้รอบจัดส่ง E) ════════
+// ════════ รหัสออเดอร์: นับต่อเนื่องไม่รีเซ็ตทุกปี (เลขถัดไป = เลขสูงสุดในชีต + 1) ════════
 function shipYear(v){ const d=parseDate(v); return d?d.getFullYear():null; }
 function formShipYear(){ return shipYear(document.getElementById('pShipDate').value.trim()) || new Date().getFullYear(); }
 function orderYear(r){ return shipYear(r[21]) || shipYear(r[4]); }   // r = แถว A:V
@@ -2116,14 +2120,14 @@ async function loadNextPT(){
   if(cur && cur!=='PT-' && cur!==lastAutoPT) return;
   try{
     const rows=await fetchOrderRows();
-    const year=new Date().getFullYear(); let max=0;
+    let max=0;
     for(const r of rows){
       const m=(r[6]||'').trim().match(/^PT-(\d+)$/);
-      if(m && orderYear(r)===year) max=Math.max(max,parseInt(m[1]));
+      if(m) max=Math.max(max,parseInt(m[1]));
     }
     lastAutoPT='PT-'+String(max+1).padStart(5,'0');
     el.value=lastAutoPT;
-    const tag=document.getElementById('ptYearTag'); if(tag) tag.textContent='ปี '+(year+543);
+    const tag=document.getElementById('ptYearTag'); if(tag) tag.textContent='ต่อจาก PT-'+String(max).padStart(5,'0');
     checkOrderIdDup();
   }catch(e){ if(!cur) el.value='PT-'; }
 }
@@ -2353,9 +2357,10 @@ function stickerCost(o){
   const calc=orderStockUsage(o), sold=calc._stk||{};
   let k=1; const ov=stockOvr(o.id);
   if(ov && calc.p_sticker>0) k=(toNum(ov.p_sticker)||0)/calc.p_sticker;
-  let sheets=0, cost=0; const byCoat={};
+  let sheets=0, cost=0, giftSheets=0, giftCost=0; const byCoat={};
   Object.entries(sold).forEach(([c,n])=>{ const sh=Math.round(n*k); if(!sh) return; byCoat[c]=sh; sheets+=sh; cost+=sh*stkCostRate(c); });
-  return {sheets,cost,byCoat};
+  Object.entries(calc._gift||{}).forEach(([c,n])=>{ const sh=Math.round(n*k); if(!sh) return; giftSheets+=sh; giftCost+=sh*stkCostRate(c); });
+  return {sheets,cost,byCoat,giftSheets,giftCost};
 }
 const STK_REV_CATS=['dc100','dc50','sset'];
 // ค่าหัวแพ็ก / กระดาษรอง / ซองที่บวกเพิ่มในจัดเซ็ต (อ่านจากรายการสินค้า) — ไม่นับเป็นยอดขายสติ๊กเกอร์
@@ -2391,7 +2396,8 @@ function renderMat(id, editing, useCalc){
   const opts=STOCK_ITEMS.filter(i=>!i.ink&&!i.bar).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('');
   const sc=stickerCost(o), rev=stickerRevenue(id);
   const costLine=sc.sheets?`<div class="cost-line">🏷 งานสติ๊กเกอร์ ${sc.sheets} แผ่น · ต้นทุน <b>${baht(sc.cost)}</b>`+(rev?` · ขาย ${baht(rev)} · กำไร <b class="${rev-sc.cost>=0?'v-pos':'v-neg'}">${baht(rev-sc.cost)}</b> (${Math.round((rev-sc.cost)/rev*100)}%)`:' <span style="color:var(--text-m)">(ไม่มียอดขายสติ๊กเกอร์แยกในคอลัมน์ U)</span>')+`</div>`:'';
-  el.innerHTML=`${costLine}<div class="mat-edit">
+  const giftLine=sc.giftSheets?`<div class="cost-line">🎁 สติ๊กเกอร์ใน Giveaway ${sc.giftSheets} แผ่น · ต้นทุน <b>${baht(sc.giftCost)}</b> <span style="color:var(--text-m)">(ยอดขาย Giveaway รวมรูปและของอื่น เลยไม่คิดกำไร)</span></div>`:'';
+  el.innerHTML=`${costLine}${giftLine}<div class="mat-edit">
     <div class="es-sub"><b style="color:var(--text)">📦 วัสดุที่ตัด</b>${ovr?' <span class="es-tag">ปรับเองแล้ว</span>':''} · ตัวไหนตรงไม่ต้องแตะ ตัวไหนไม่ตรงแก้ได้เลย (0 = ไม่ใช้)</div>
     <div class="mat-rows">${Object.entries(cur).map(([k,n])=>esRowHTML(k,n,calc[k])).join('')}</div>
     <div class="es-add"><select class="edit-in mat-addkey">${opts}</select><button type="button" class="stk-btn" onclick="matAdd('${eid}')">+ เพิ่มวัสดุ</button>
@@ -2971,7 +2977,7 @@ async function scriptPost(obj){
 async function loadExpenses(showMsg){
   try{
     const [rows,cats]=await Promise.all([sheetValues("'รายจ่าย'!A2:G"),sheetValues("'หมวดรายจ่าย'!A2:A")]);
-    expRows=(rows||[]).map(r=>({date:parseDate(r[0]),cat:(r[2]||'').trim(),note:(r[3]||'').trim(),amount:toNum(r[4]),id:(r[5]||'').trim()})).filter(r=>r.id&&r.date);
+    expRows=(rows||[]).map(r=>({acct:expAcctOf(r[1],r[0]),date:parseDate(r[0]),cat:(r[2]||'').trim(),note:(r[3]||'').trim(),amount:toNum(r[4]),id:(r[5]||'').trim()})).filter(r=>r.id&&r.date);
     const c=(cats||[]).map(x=>(x[0]||'').trim()).filter(Boolean);
     expCats=c.length?c:[...EXP_DEFAULT_CATS];
     expRows.forEach(r=>{ if(r.cat&&!expCats.includes(r.cat)) expCats.push(r.cat); });
@@ -2999,14 +3005,35 @@ function shiftExpMonth(n){
 }
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function expSum(st,en){ return expRows.filter(r=>r.date>=st&&r.date<en).reduce((a,r)=>a+r.amount,0); }
+// เดือนที่นับรายจ่าย = คอลัมน์ B (yyyy-MM) ถ้าไม่มีใช้เดือนของวันที่จ่าย
+function expAcctOf(b,a){ const m=String(b||'').match(/^(\d{4})-(\d{1,2})/); if(m) return new Date(+m[1],+m[2]-1,1); const d=parseDate(a); return d?new Date(d.getFullYear(),d.getMonth(),1):null; }
+const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const TH_MFULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+// ตัวเลือกเดือน 2 ตัว: เดือนที่จ่าย กับเดือนถัดไป เช่น "ธันวาคม 69" / "มกราคม 70"
+function thMonthOpts(base,sel){
+  const [y,m]=base.split('-').map(Number), d1=new Date(y,m-1,1), d2=new Date(y,m,1);
+  const vals=[ym(d1),ym(d2)]; if(sel&&!vals.includes(sel)) vals.push(sel);
+  return vals.map(v=>{ const [yy,mm]=v.split('-').map(Number); return `<option value="${v}"${v===(sel||vals[0])?' selected':''}>${TH_MFULL[mm-1]} ${String(yy+543).slice(-2)}</option>`; }).join('');
+}
+function expSum(st,en){ return expRows.filter(r=>r.acct&&r.acct>=st&&r.acct<en).reduce((a,r)=>a+r.amount,0); }
+function expSyncMonth(){ const a=document.getElementById('expAcct'), d=document.getElementById('expDate'); if(!d.value) return; a.innerHTML=thMonthOpts(d.value.slice(0,7)); a.dataset.user=''; }
+async function setExpMonth(id,val){
+  if(!val) return; const r=expRows.find(x=>x.id===id); if(!r) return;
+  expStatus('load','กำลังย้ายเดือน...');
+  try{
+    const j=await scriptPost({action:'setExpenseMonth',id,month:val});
+    if(j&&j.ok===false) throw new Error(j.msg||'ไม่สำเร็จ');
+    const [y,m]=val.split('-').map(Number); r.acct=new Date(y,m-1,1);
+    renderExpensePage(); expStatus('ok','✅ ย้ายไปนับเดือน '+TH_M[m-1]+' '+String(y+543).slice(-2)+' แล้ว');
+  }catch(e){ expStatus('err','❌ '+e.message); renderExpensePage(); }
+}
 function renderExpensePage(){
   const [st,en,y,m]=expMonthBounds();
   const label=TH_M[m-1]+' '+String(y+543).slice(-2);
-  // ช่องวันที่: ให้อยู่ในเดือนที่เลือก
-  const dEl=document.getElementById('expDate');
-  const cur=dEl.value?new Date(dEl.value+'T00:00'):null;
-  if(!cur||cur<st||cur>=en){ const t=new Date(); dEl.value=ymd(t>=st&&t<en?t:st); }
+  // ช่องวันที่: เป็นวันนี้เสมอ (ถ้ายังไม่ได้แก้เอง) · เดือนที่นับ = เดือนที่เลือกดูอยู่
+  const dEl=document.getElementById('expDate'), aEl=document.getElementById('expAcct');
+  if(dEl.dataset.user!=='1') dEl.value=ymd(new Date());
+  if(aEl.dataset.user!=='1'||!aEl.options.length) aEl.innerHTML=thMonthOpts(dEl.value.slice(0,7));
   // หมวด
   const sel=document.getElementById('expCat'), keep=sel.value;
   sel.innerHTML=expCats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
@@ -3020,7 +3047,7 @@ function renderExpensePage(){
     `<div class="st-kpi"><div class="v ${pro>=0?'v-pos':'v-neg'}">${baht(pro)}</div><div class="l">📈 กำไร ${label}</div></div>`+
     `<div class="st-kpi"><div class="v">${inc.total?Math.round(pro/inc.total*100)+'%':'—'}</div><div class="l">อัตรากำไร</div></div>`;
   // แยกหมวด
-  const list=expRows.filter(r=>r.date>=st&&r.date<en).sort((a,b)=>b.date-a.date);
+  const list=expRows.filter(r=>r.acct&&r.acct>=st&&r.acct<en).sort((a,b)=>b.date-a.date);
   document.getElementById('expListTitle').textContent=`รายจ่ายเดือน${label} (${list.length} รายการ)`;
   const byCat={}; list.forEach(r=>byCat[r.cat]=(byCat[r.cat]||0)+r.amount);
   const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]); const mx=Math.max(1,...cats.map(c=>c[1]));
@@ -3029,8 +3056,8 @@ function renderExpensePage(){
     cats.map(([c,v])=>`<tr><td>${esc(c)}</td><td class="num">${baht(v)}</td><td class="num">${(v/exp*100).toFixed(1)}%</td><td><div class="st-barbg"><div class="st-bar" style="width:${v/mx*100}%;background:var(--red)"></div></div></td></tr>`).join('')
     :`<tr><td style="color:var(--text-m);padding:14px 8px">ยังไม่มีรายจ่ายในเดือนนี้</td></tr>`;
   document.getElementById('expTable').innerHTML=list.length?
-    `<tr><th>วันที่</th><th>หมวด</th><th>รายละเอียด</th><th class="num">ยอดเงิน</th><th></th></tr>`+
-    list.map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.date)}</td><td>${esc(r.cat)}</td><td>${esc(r.note)}</td><td class="num">${baht(r.amount)}</td><td style="text-align:right"><button class="exp-del" onclick="delExpense('${esc(r.id)}')">ลบ</button></td></tr>`).join(''):'';
+    `<tr><th>วันที่จ่าย</th><th>หมวด</th><th>รายละเอียด</th><th class="num">ยอดเงิน</th><th>นับในเดือน</th><th></th></tr>`+
+    list.map(r=>`<tr><td style="white-space:nowrap">${fmtDate(r.date)}</td><td>${esc(r.cat)}</td><td>${esc(r.note)}</td><td class="num">${baht(r.amount)}</td><td><select class="exp-mon" onchange="setExpMonth('${esc(r.id)}',this.value)">${thMonthOpts(ym(r.date||r.acct),ym(r.acct))}</select></td><td style="text-align:right"><button class="exp-del" onclick="delExpense('${esc(r.id)}')">ลบ</button></td></tr>`).join(''):'';
   // ทั้งปี
   document.getElementById('expYearTitle').textContent='📅 สรุปปี '+(y+543);
   let t=`<tr><th>เดือน</th><th class="num">รายรับ</th><th class="num">รายจ่าย</th><th class="num">กำไร</th></tr>`, ti=0,te=0;
@@ -3060,9 +3087,11 @@ async function addExpense(){
   const id='E'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const btn=document.getElementById('expAddBtn'); btn.disabled=true; expStatus('load','กำลังบันทึก...');
   try{
-    const j=await scriptPost({action:'addExpense',date:dateStr,cat,note,amount:amt,id});
+    const acctV=document.getElementById('expAcct').value||(Y+'-'+M);
+    const j=await scriptPost({action:'addExpense',date:dateStr,cat,note,amount:amt,id,month:acctV});
     if(j&&j.ok===false){ expStatus('err','❌ '+(j.msg||'บันทึกไม่สำเร็จ')); return; }
-    expRows.push({date:parseDate(dateStr),cat,note,amount:amt,id});
+    expRows.push({acct:expAcctOf(acctV),date:parseDate(dateStr),cat,note,amount:amt,id});
+    const dE=document.getElementById('expDate'), aE=document.getElementById('expAcct'); dE.dataset.user=''; aE.dataset.user='';
     // ของเข้าสต๊อก (ผูกกับรายจ่ายนี้ ลบรายจ่าย = หักสต๊อกคืน)
     const snote='จากรายจ่าย '+cat+(note?' – '+note:'');
     for(let i=0;i<stockList.length;i++){
@@ -3127,6 +3156,8 @@ const BASE_STOCK_ITEMS=[
   {key:'bag_seal',name:'ถุงซีล',group:'ซอง / ถุง',unit:'ใบ',min:100},
   {key:'bag_glue',name:'ซองฝากาว',group:'ซอง / ถุง',unit:'ใบ',min:100},
   {key:'chain',name:'โซ่พวงกุญแจ',group:'อุปกรณ์',unit:'เส้น',min:100},
+  {key:'pb_ring',name:'สันเกลียวใส',group:'Photobook',unit:'อัน',min:100},
+  {key:'pb_clear',name:'แผ่นใส A4',group:'Photobook',unit:'แผ่น',min:100},
   {key:'box_0',name:'กล่องพัสดุ ไซซ์ 0',short:'กล่อง 0',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
   {key:'box_A',name:'กล่องพัสดุ ไซซ์ A',short:'กล่อง A',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
   {key:'box_B',name:'กล่องพัสดุ ไซซ์ B',short:'กล่อง B',group:'กล่องพัสดุ',unit:'ใบ',min:100,bar:true},
@@ -3198,7 +3229,7 @@ function orderStockUsage(o,unk){
     if(!per) return bad(l,'ไม่รู้ขนาดรูป');
     fracAdd(photoFrac,coat,n/per*two);
   };
-  const IGNORE=/^(มินิโฟโต้บูธ|ไอดี 4 ช่อง|SET MINI|PHOTOBOOK|รูปอัด A3)|หัวแพ็ก|กระดาษรอง 3/i;   // ไม่ตัดอัตโนมัติ (กรอกเองถ้าใช้)
+  const IGNORE=/^(มินิโฟโต้บูธ|ไอดี 4 ช่อง|SET MINI|รูปอัด A3)|หัวแพ็ก|กระดาษรอง 3/i;   // ไม่ตัดอัตโนมัติ (กรอกเองถ้าใช้)
   const lines=String(o.detail||'').replace(/\\n/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
   let setQ=0;
   for(const raw of lines){
@@ -3234,17 +3265,20 @@ function orderStockUsage(o,unk){
     if(/^Die-cut 50%/i.test(l)){ dc50(l,coat,q); continue; }
     if(/^(Die-cut 100%|กรอบแสตมป์)/i.test(l)){ stickerSheets(coat,q); continue; }
     if(/^สติ๊กเกอร์/.test(l)){ stickerSheets(coat,q); continue; }          // สติ๊กเกอร์สินค้า: 1 ชุด = 1 แผ่น
+    if(/^PHOTOBOOK/i.test(l)){ add('pb_ring',Math.ceil(q/3)); add('pb_clear',Math.ceil(q/2)); continue; }   // สันเกลียว 1 อัน = 3 เล่ม · แผ่นใส A4 1 แผ่น = 2 เล่ม
     if(/^(รูปติดบัตร|รูปอัด|Custom)/i.test(l)){ photo(l,coat,q); continue; }
     bad(l,'ไม่รู้จักสินค้า');
   }
   // สต๊อก: สติ๊กเกอร์ขาย + ใน Giveaway วางรวมแผ่นเดียวกันได้ → รวมก่อนปัด
-  const sold={};
+  const sold={}, giftSh={};
   new Set([...Object.keys(stkFrac),...Object.keys(giftFrac)]).forEach(c=>{
     const sh=Math.ceil((stkFrac[c]||0)+(giftFrac[c]||0)-1e-9); add('p_sticker',sh); film(c==='-'?null:c,sh);
     if(stkFrac[c]) sold[c]=Math.ceil(stkFrac[c]-1e-9);
+    if(giftFrac[c]) giftSh[c]=Math.ceil(giftFrac[c]-1e-9);
   });
   Object.entries(stkWhole).forEach(([c,n])=>sold[c]=(sold[c]||0)+n);
-  Object.defineProperty(u,'_stk',{value:sold,enumerable:false});   // แผ่นสติ๊กเกอร์ที่ขายเป็นงานสติ๊กเกอร์ (ไม่รวม Giveaway) → ใช้คิดต้นทุน
+  Object.defineProperty(u,'_stk',{value:sold,enumerable:false});
+  Object.defineProperty(u,'_gift',{value:giftSh,enumerable:false});   // แผ่นสติ๊กเกอร์ใน Giveaway (คิดต้นทุนแยก)   // แผ่นสติ๊กเกอร์ที่ขายเป็นงานสติ๊กเกอร์ (ไม่รวม Giveaway) → ใช้คิดต้นทุน
   Object.entries(photoFrac).forEach(([c,f])=>film(c,Math.ceil(f-1e-9)));
   return u;
 }
@@ -3269,7 +3303,7 @@ function stockMin(it){ const v=stockSettings['min_'+it.key]; return v!==undefine
 // "รอผลิต" เก็บไว้ใช้ตอนนับจริง: ของของออเดอร์ที่ยังไม่แพ็ก ยังอยู่ในร้าน → ระบบบวกกลับให้ตอนเทียบ
 function computeStock(){
   const start=stockStart(), now=new Date(), d30=new Date(now.getTime()-30*86400000);
-  const usedDays=Math.max(1,Math.min(30,Math.ceil((now-start)/86400000)));
+  const usedDays=Math.max(14,Math.min(30,Math.ceil((now-start)/86400000)));   // หารอย่างน้อย 14 วัน กันช่วงแรกตกใจเกินจริง
   const c={}; Object.values(STOCK_BY_KEY).forEach(i=>c[i.key]={moves:0,used:0,pending:0,used30:0,hist:[],hasMoves:false});
   stockMoves.forEach(m=>{ const x=c[m.key]; if(!x) return; x.moves+=m.qty; x.hasMoves=true; if((m.type==='ใช้'||m.type==='เคลม')&&m.date&&m.date>=d30) x.used30+=-m.qty; x.hist.push({date:m.date,text:m.type+(m.note?' · '+m.note:''),qty:m.qty}); });
   const unread=[];
@@ -3338,7 +3372,7 @@ function renderStockPage(){
   const hid=CUSTOM_STOCK.filter(i=>i.hidden);
   const hb=document.getElementById('stkHidBtn'); if(hb){ hb.style.display=hid.length?'':'none'; hb.textContent=(stkShowHidden?'🙈 ซ่อนรายการที่เลิกใช้':'👁 รายการที่ซ่อนไว้ ('+hid.length+')'); hb.classList.toggle('on',stkShowHidden); }
   const shown=stkShowHidden?[...STOCK_ITEMS,...hid]:STOCK_ITEMS;
-  let h=`<tr><th>รายการ</th><th class="num">คงเหลือ</th><th class="num">เตือนเมื่อ ≤</th><th class="num">ใช้ได้อีก</th><th>รับเข้า / ตัดออก</th><th></th></tr>`;
+  let h=`<tr><th>รายการ</th><th class="num">คงเหลือ</th><th class="num">เตือนเมื่อ ≤</th><th>สถานะ</th><th>รับเข้า / ตัดออก</th><th></th></tr>`;
   [...new Set(shown.map(i=>i.group))].forEach(g=>{
     h+=`<tr class="grp"><td colspan="6">${g}</td></tr>`;
     shown.filter(i=>i.group===g).forEach(i=>{
@@ -3353,7 +3387,7 @@ function renderStockPage(){
         <td><span class="stk-dot stk-${x.state}"></span>${esc(i.name)}${i.hidden?' <span class="es-tag" style="background:var(--gray-l);color:var(--gray)">ซ่อนอยู่ · กด ✏️ เพื่อเอากลับมา</span>':''}${i.kw?' <span class="es-tag" title="ตัดอัตโนมัติจากคำ: '+esc(i.kw)+'">อัตโนมัติ</span>':''}${i.bar&&i.custom?' <span class="es-tag">กรอกต่อรอบ</span>':''}${x.state==='none'?' <span style="font-size:10px;color:var(--text-m)">(ยังไม่ได้นับตั้งต้น)</span>':''}</td>
         <td class="num" style="font-weight:700">${fmtN(x.onHand)} ${i.unit}</td>
         <td class="num" style="white-space:nowrap">${minCell}</td>
-        <td class="num">${i.ink||x.days==null||x.state==='none'?'—':(x.days<=0?'<b style="color:var(--red)">หมดแล้ว</b>':'≈ '+x.days+' วัน')}</td>
+        <td>${stkStatusChip(i,x)}</td>
         <td style="white-space:nowrap">${quick}</td>
         <td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
       if(stkEdit&&stkEdit.key===i.key&&stkEdit.kind!=='hist') h+=stkEditRowHTML(i,x);
@@ -3364,6 +3398,15 @@ function renderStockPage(){
   document.querySelectorAll('#stkTable .stk-q,#stkTable .stk-n').forEach(el=>el.addEventListener('keydown',e=>{ if(e.key==='Enter') stockSaveEdit(); if(e.key==='Escape'){ stkEdit=null; renderStockPage(); } }));
   renderStockUnread();
   if(stkHistKey) showStockHist(stkHistKey,true);
+}
+// สถานะ: ⛔ ไม่พอ / 🔴 เติมสต๊อก / 🟡 ใกล้หมด / 🟢 พอใช้ (ชี้ค้างเพื่อดูว่าใช้ได้อีกกี่วัน)
+function stkStatusChip(i,x){
+  if(x.state==='none') return '<span class="st-chip st-none">ยังไม่นับ</span>';
+  const tip='';
+  if(x.onHand<0) return `<span class="st-chip st-neg">⛔ ไม่พอ</span>`;
+  if(x.onHand<=x.min) return `<span class="st-chip st-red">🔴 เติมสต๊อก</span>`;
+  if(x.onHand<=x.min*1.5 || (x.days!=null&&!i.ink&&x.days<=7)) return `<span class="st-chip st-amb">🟡 ใกล้หมด</span>`;
+  return `<span class="st-chip st-ok">🟢 พอใช้</span>`;
 }
 function stockOpen(key,kind){
   if(kind==='hist'){ showStockHist(key); return; }
