@@ -1074,11 +1074,15 @@ header h1{font-family:'PTHungry','PTMission',var(--sans);color:var(--pk-d)}
 .wst-edit .wst-title{color:#C0395E}
 .wst-edit:not(.locked) .es-sub:first-child{background:#FFF1F5;margin:-10px -12px 8px;padding:8px 12px;border-radius:10px 10px 0 0}
 
+.wst-msel{font:inherit;font-weight:700;border:1px solid #F2B8C6;border-radius:8px;padding:1px 6px;background:#fff;color:#C0395E}
 .wst-v{color:var(--text-m);font-size:11.5px}
 .wst-note{font-size:10.5px;color:var(--text-m);margin-top:2px}
 
 .pd-none{color:var(--text-m);opacity:.5;padding-left:10px}
 .pd-tag{display:inline-block;margin-left:0;font-size:10px;font-weight:700;background:#E3F6E8;color:#2E7D4F;border:1px solid #9ED3AE;border-radius:99px;padding:1px 7px;vertical-align:middle;white-space:nowrap}
+
+#copy-toast,#saving-toast,.st-tip{pointer-events:none!important}
+html,body{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -2259,8 +2263,8 @@ function showSaving(v){document.getElementById('saving-toast').style.display=v?'
 function showToast(text){
   let t=document.getElementById('copy-toast');
   if(!t){t=document.createElement('div');t.id='copy-toast';t.style.cssText=`position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#2d3748;color:white;padding:9px 16px;border-radius:9px;font-size:12px;z-index:9999;max-width:90vw;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .3s`;document.body.appendChild(t);}
-  t.textContent=text; t.style.opacity='1';
-  clearTimeout(t._t); t._t=setTimeout(()=>{t.style.opacity='0';},2500);
+  t.textContent=text; t.style.opacity='1'; t.style.visibility='visible'; t.style.pointerEvents='none';
+  clearTimeout(t._t); t._t=setTimeout(()=>{t.style.opacity='0'; setTimeout(()=>{ if(t.style.opacity==='0') t.style.visibility='hidden'; },350);},2500);
 }
 
 // ════════ TODAY ════════
@@ -4031,20 +4035,33 @@ function avgUnitCost(key){
 }
 function wasteValue(by){ let v=0, known=true; Object.entries(by).forEach(([k,n])=>{ const c=avgUnitCost(k); if(c==null) known=false; else v+=c*n; }); return {v,known}; }
 // สรุปของเสียในช่วง [st,en)
+// เดือนของของเสีย = เดือนรอบส่งของออเดอร์นั้น (ไม่ใช่วันที่กดบันทึก)
+function wasteDate(m){ const id=String(m.expId||'').replace(/^W:/,''); const o=id&&[...allOrders,...doneOrders].find(x=>x.id===id); return (o&&o.date)||m.date; }
 function wasteSummary(st,en){
   const by={}, orders=new Set();
-  stockMoves.forEach(m=>{ if(m.type!=='เสีย'||!m.date||m.date<st||m.date>=en) return; by[m.key]=(by[m.key]||0)-m.qty; if(m.expId) orders.add(m.expId); });
+  stockMoves.forEach(m=>{ if(m.type!=='เสีย') return; const d=wasteDate(m); if(!d||d<st||d>=en) return; by[m.key]=(by[m.key]||0)-m.qty; if(m.expId) orders.add(m.expId); });
   Object.keys(by).forEach(k=>{ if(by[k]<=0) delete by[k]; });
   // ออเดอร์ที่ของเสียสุทธิยังเหลือ
   const ids=[...orders].filter(x=>{ const id=String(x).replace(/^W:/,''); return Object.keys(wasteOf(id)).length; });
   return {by,orders:ids.length};
 }
+let wasteMonth=null; // 'yyyy-mm' ที่เลือกดูในหน้าสต๊อก
 function renderStockWaste(){
   const el=document.getElementById('stkWaste'); if(!el) return;
-  const d=new Date(), st=new Date(d.getFullYear(),d.getMonth(),1), en=new Date(d.getFullYear(),d.getMonth()+1,1);
+  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const now=new Date(), months=new Set([key(now)]);
+  stockMoves.forEach(m=>{ if(m.type==='เสีย'){ const d=wasteDate(m); if(d) months.add(key(d)); } });
+  const ms=[...months].sort().reverse();
+  if(!wasteMonth||!months.has(wasteMonth)){ // ตั้งต้น: เดือนนี้ ถ้าเดือนนี้ไม่มีของเสียแต่รอบเดือนหน้ามี → ไปเดือนที่ใกล้ที่สุด
+    const has=k=>stockMoves.some(m=>m.type==='เสีย'&&wasteDate(m)&&key(wasteDate(m))===k);
+    wasteMonth=key(now); if(!has(wasteMonth)){ const nx=ms.slice().reverse().find(k=>k>wasteMonth&&has(k)); if(nx) wasteMonth=nx; } }
+  const [yy,mm]=wasteMonth.split('-').map(Number), st=new Date(yy,mm-1,1), en=new Date(yy,mm,1);
+  const TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const lab=k=>{ const [y,m]=k.split('-').map(Number); return TMF[m-1]+' '+String(y+543).slice(-2); };
+  const sel=ms.length>1?`<select class="wst-msel" onchange="wasteMonth=this.value;renderStockWaste()">${ms.map(k=>`<option value="${k}"${k===wasteMonth?' selected':''}>${lab(k)}</option>`).join('')}</select>`:lab(wasteMonth);
   const w=wasteSummary(st,en), list=Object.entries(w.by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{ if(!STOCK_BY_KEY[k]) return ''; const c=avgUnitCost(k); return `${esc(STOCK_BY_KEY[k].name)} <b>${fmtN(n)}</b> ${esc(STOCK_BY_KEY[k].unit)}${c!=null?` <span class="wst-v">(~${baht(c*n)})</span>`:''}`; }).filter(Boolean);
   const tv=wasteValue(w.by);
-  el.innerHTML=list.length?`<div class="wst-sum">🗑 <b>ของเสียเดือนนี้</b> (${w.orders} ออเดอร์): ${list.join(' · ')}${tv.v>0?` · รวมประมาณ <b>${baht(tv.v)}</b>`:''}<div class="wst-note">มูลค่าเฉลี่ยจากราคาที่ซื้อในหน้ารายจ่าย ไว้ดูอย่างเดียว ไม่หักซ้ำในบัญชี</div></div>`:'';
+  el.innerHTML=(list.length||ms.length>1)?`<div class="wst-sum">🗑 <b>ของเสีย</b> รอบส่งเดือน ${sel} ${list.length?`(${w.orders} ออเดอร์): ${list.join(' · ')}${tv.v>0?` · รวมประมาณ <b>${baht(tv.v)}</b>`:''}`:'— ไม่มีของเสีย —'}<div class="wst-note">นับตามเดือนรอบส่งของออเดอร์ · มูลค่าเฉลี่ยจากราคาที่ซื้อในหน้ารายจ่าย ไว้ดูอย่างเดียว ไม่หักซ้ำในบัญชี</div></div>`:'';
 }
 function renderStockAll(){
   if(!stockLoaded) return;
