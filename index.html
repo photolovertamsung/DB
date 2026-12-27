@@ -1073,6 +1073,9 @@ header h1{font-family:'PTHungry','PTMission',var(--sans);color:var(--pk-d)}
 .wst-edit{margin-top:8px;border-color:#F6D0DA}
 .wst-edit .wst-title{color:#C0395E}
 .wst-edit:not(.locked) .es-sub:first-child{background:#FFF1F5;margin:-10px -12px 8px;padding:8px 12px;border-radius:10px 10px 0 0}
+
+.wst-v{color:var(--text-m);font-size:11.5px}
+.wst-note{font-size:10.5px;color:var(--text-m);margin-top:2px}
 </style>
 </head>
 <body>
@@ -1265,7 +1268,7 @@ header h1{font-family:'PTHungry','PTMission',var(--sans);color:var(--pk-d)}
       <div class="st-sub">หน่วย: บาท</div>
       <div style="overflow-x:auto"><table class="st-table" id="prodMonthly"></table></div>
     </div>
-    <div class="st-card">
+    <div class="st-card" style="display:none"><!-- เอาออกตามที่ขอ (โค้ดยังอยู่ ไม่มีผลกับส่วนอื่น) -->
       <div class="st-h">🏷 ต้นทุน–กำไร งานสติ๊กเกอร์</div>
       <div class="st-sub">ช่วงเดียวกับที่เลือกด้านบน · คิดต้นทุนเหมาต่อแผ่น A4 · นับเฉพาะออเดอร์รอบส่งตั้งแต่วันเริ่มนับสต๊อก · ไม่รวมสติ๊กเกอร์ใน Giveaway และไม่รวมค่าหัวแพ็ก / กระดาษรอง / ซองที่บวกเพิ่ม</div>
       <div class="st-seg">
@@ -2944,7 +2947,7 @@ function renderMat(id, editing, useCalc){
   const giftLine=sc.giftSheets?`<div class="cost-line">🎁 สติ๊กเกอร์ใน Giveaway ${sc.giftSheets} แผ่น · ต้นทุน <b>${baht(sc.giftCost)}</b> <span style="color:var(--text-m)">(ยอดขาย Giveaway รวมรูปและของอื่น เลยไม่คิดกำไร)</span></div>`:'';
   const doneAt=stockSettings['done_'+id];
   if(doneAt){ // ผลิตเสร็จแล้ว → ปิดทึบ แก้ไม่ได้
-    el.innerHTML=`${costLine}${giftLine}<div class="mat-edit locked">
+    el.innerHTML=`<div class="mat-edit locked">
       <div class="mat-lockhead"><span>🔒 <b>ผลิตเสร็จแล้ว</b> · ${esc(doneAt)}</span><button type="button" class="stk-btn" onclick="matUnlock('${eid}')">🔓 ปลดล็อก</button></div>
       <div class="mat-rows">${Object.entries(cur).map(([k,n])=>esRowHTML(k,n,calc[k])).join('')||'<div class="es-sub">— ไม่ได้ตัดวัสดุ —</div>'}</div>
     </div>${wasteBoxHTML(id,true)}`;
@@ -2958,7 +2961,7 @@ function renderMat(id, editing, useCalc){
     return;
   }
   const opts=STOCK_ITEMS.filter(i=>!i.ink&&!i.bar).map(i=>`<option value="${esc(i.key)}">${esc(i.name)}</option>`).join('');
-  el.innerHTML=`${costLine}${giftLine}<div class="mat-edit">
+  el.innerHTML=`<div class="mat-edit">
     <div class="es-sub"><b style="color:var(--text)">📦 วัสดุที่ตัด</b>${ovr?' <span class="es-tag">ปรับเองแล้ว</span>':''} · ตัวไหนตรงไม่ต้องแตะ ตัวไหนไม่ตรงแก้ได้เลย (0 = ไม่ใช้)</div>
     <div class="mat-rows">${Object.entries(cur).map(([k,n])=>esRowHTML(k,n,calc[k])).join('')}</div>
     <div class="es-add"><select class="edit-in mat-addkey">${opts}</select><button type="button" class="stk-btn" onclick="matAdd('${eid}')">+ เพิ่มวัสดุ</button>
@@ -4012,6 +4015,14 @@ function computeStock(){
   stockCalc={c,unread};
   return stockCalc;
 }
+// ราคาเฉลี่ยต่อหน่วย จากรายจ่ายที่บันทึกพร้อมเข้าสต๊อก (ยอดเงิน ÷ จำนวนที่ซื้อ) · ไม่มีข้อมูลซื้อ = ใช้ราคาตั้งต้น
+const WASTE_FALLBACK={p_sticker:5};
+function avgUnitCost(key){
+  let amt=0, qty=0;
+  stockMoves.forEach(m=>{ if(m.key!==key||m.type!=='รับเข้า'||!m.expId||!(m.qty>0)) return; const e=expRows.find(r=>r.id===m.expId); if(!e||!(e.amount>0)) return; amt+=e.amount; qty+=m.qty; });
+  return qty>0?amt/qty:(WASTE_FALLBACK[key]??null);
+}
+function wasteValue(by){ let v=0, known=true; Object.entries(by).forEach(([k,n])=>{ const c=avgUnitCost(k); if(c==null) known=false; else v+=c*n; }); return {v,known}; }
 // สรุปของเสียในช่วง [st,en)
 function wasteSummary(st,en){
   const by={}, orders=new Set();
@@ -4024,8 +4035,9 @@ function wasteSummary(st,en){
 function renderStockWaste(){
   const el=document.getElementById('stkWaste'); if(!el) return;
   const d=new Date(), st=new Date(d.getFullYear(),d.getMonth(),1), en=new Date(d.getFullYear(),d.getMonth()+1,1);
-  const w=wasteSummary(st,en), list=Object.entries(w.by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>STOCK_BY_KEY[k]?`${esc(STOCK_BY_KEY[k].name)} <b>${fmtN(n)}</b> ${esc(STOCK_BY_KEY[k].unit)}`:'').filter(Boolean);
-  el.innerHTML=list.length?`<div class="wst-sum">🗑 <b>ของเสียเดือนนี้</b> (${w.orders} ออเดอร์): ${list.join(' · ')}</div>`:'';
+  const w=wasteSummary(st,en), list=Object.entries(w.by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{ if(!STOCK_BY_KEY[k]) return ''; const c=avgUnitCost(k); return `${esc(STOCK_BY_KEY[k].name)} <b>${fmtN(n)}</b> ${esc(STOCK_BY_KEY[k].unit)}${c!=null?` <span class="wst-v">(~${baht(c*n)})</span>`:''}`; }).filter(Boolean);
+  const tv=wasteValue(w.by);
+  el.innerHTML=list.length?`<div class="wst-sum">🗑 <b>ของเสียเดือนนี้</b> (${w.orders} ออเดอร์): ${list.join(' · ')}${tv.v>0?` · รวมประมาณ <b>${baht(tv.v)}</b>`:''}<div class="wst-note">มูลค่าเฉลี่ยจากราคาที่ซื้อในหน้ารายจ่าย ไว้ดูอย่างเดียว ไม่หักซ้ำในบัญชี</div></div>`:'';
 }
 function renderStockAll(){
   if(!stockLoaded) return;
@@ -4529,14 +4541,14 @@ function renderClaimStats(){
     `<div class="st-kpi"><div class="v ${ordersN&&list.length/ordersN>0.03?'v-neg':''}">${ordersN?(list.length/ordersN*100).toFixed(1)+'%':'—'}</div><div class="l">อัตราเคลม (จาก ${ordersN} ออเดอร์ตามรอบส่ง)</div></div>`+
     `<div class="st-kpi"><div class="v">${remake}</div><div class="l">ทำใหม่ส่งให้</div></div>`+
     `<div class="st-kpi"><div class="v v-neg">${baht(refund)}</div><div class="l">คืนเงินรวม</div></div>`+
-    (()=>{ const w=wasteSummary(st,en), ws=w.by.p_sticker||0; return `<div class="st-kpi"><div class="v">${w.orders}</div><div class="l">ออเดอร์ที่มีของเสีย ${label}${ws?` · สตก. ${fmtN(ws)} แผ่น`:''}</div></div>`; })();
+    (()=>{ const w=wasteSummary(st,en), ws=w.by.p_sticker||0, tv=wasteValue(w.by); return `<div class="st-kpi"><div class="v">${w.orders}</div><div class="l">ออเดอร์ที่มีของเสีย ${label}${ws?` · สตก. ${fmtN(ws)} แผ่น`:''}</div></div><div class="st-kpi"><div class="v v-neg">${tv.v>0?'~'+baht(tv.v):'—'}</div><div class="l">มูลค่าของเสียโดยประมาณ</div></div>`; })();
   const tbl=(title,key)=>{
     const m={}; list.forEach(c=>{ const k=c[key]||'—'; m[k]=(m[k]||0)+1; });
     const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...rows.map(r=>r[1]));
     return `<div class="cl-col"><div class="cl-h">${title}</div>`+(rows.length?`<table class="st-table">${rows.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num" style="width:40px">${n}</td><td style="width:40%"><div class="st-barbg"><div class="st-bar" style="width:${n/mx*100}%;background:var(--red)"></div></div></td></tr>`).join('')}</table>`:'<div class="ev-empty">ยังไม่มีเคลม</div>')+`</div>`;
   };
   const wb=wasteSummary(st,en).by, wr=Object.entries(wb).sort((a,b)=>b[1]-a[1]);
-  const wasteTbl=`<div class="cl-col"><div class="cl-h">ของเสีย (วัสดุ)</div>`+(wr.length?`<table class="st-table">${wr.map(([k,n])=>`<tr><td>${esc(STOCK_BY_KEY[k]?STOCK_BY_KEY[k].name:k)}</td><td class="num" style="white-space:nowrap">${fmtN(n)} ${esc(STOCK_BY_KEY[k]?STOCK_BY_KEY[k].unit:'')}</td></tr>`).join('')}</table>`:'<div class="es-sub">— ไม่มี —</div>')+`</div>`;
+  const wasteTbl=`<div class="cl-col"><div class="cl-h">ของเสีย (วัสดุ)</div>`+(wr.length?`<table class="st-table">${wr.map(([k,n])=>`<tr><td>${esc(STOCK_BY_KEY[k]?STOCK_BY_KEY[k].name:k)}</td><td class="num" style="white-space:nowrap">${fmtN(n)} ${esc(STOCK_BY_KEY[k]?STOCK_BY_KEY[k].unit:'')}</td><td class="num" style="white-space:nowrap;color:var(--text-m)">${(c=>c!=null?'~'+baht(c*n):'')(avgUnitCost(k))}</td></tr>`).join('')}</table>`:'<div class="es-sub">— ไม่มี —</div>')+`</div>`;
   document.getElementById('clBreak').innerHTML=tbl('สาเหตุ','reason')+tbl('สินค้า','product')+tbl('ขนส่ง','carrier')+wasteTbl;
 }
 function renderClaimList(){
