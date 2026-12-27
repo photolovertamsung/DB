@@ -1076,6 +1076,9 @@ header h1{font-family:'PTHungry','PTMission',var(--sans);color:var(--pk-d)}
 
 .wst-v{color:var(--text-m);font-size:11.5px}
 .wst-note{font-size:10.5px;color:var(--text-m);margin-top:2px}
+
+.pd-none{color:var(--text-m);opacity:.5;padding-left:10px}
+.pd-tag{display:inline-block;margin-left:0;font-size:10px;font-weight:700;background:#E3F6E8;color:#2E7D4F;border:1px solid #9ED3AE;border-radius:99px;padding:1px 7px;vertical-align:middle;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1993,7 +1996,7 @@ function zoneByDayHTML(orders){
       ${boxBarHTML(val.date)}
       ${zoneBulkBar(zid, val.orders)}
       <div class="col-head">
-        <span>รหัส</span><span>ชื่อลูกค้า</span><span>ระดับ</span>
+        <span>รหัส</span><span>ชื่อลูกค้า</span><span>ผลิต</span>
         <span style="text-align:right">วันนัดส่ง</span>
         <span>ขั้นตอน</span>
         <span style="text-align:center">📂</span>
@@ -2115,7 +2118,7 @@ function zoneHTML(id,title,orders){
     ${id==='z2'?boxBarHTML(new Date()):''}
     ${zoneBulkBar(id,orders)}
     <div class="col-head">
-      <span>รหัส</span><span>ชื่อลูกค้า</span><span>ระดับ</span>
+      <span>รหัส</span><span>ชื่อลูกค้า</span><span>ผลิต</span>
       <span style="text-align:right">วันนัดส่ง</span>
       <span>ขั้นตอน</span>
       <span style="text-align:center">📂</span>
@@ -2154,7 +2157,7 @@ function rowHTML(o){
   return `<div class="order-row${hasDetail?' has-detail':''}${isDoneLocal?' row-done':''}" id="row-${o.id}">
     <span class="cell-id">${o.id}</span>
     <span class="cell-name" title="${o.name}" style="cursor:${hasDetail?'pointer':'default'}" onclick="${hasDetail?`toggleDetail('${o.id}')`:''}">${o.name}${messBadge}${trackingBadge}${hasDetail?'<span class="detail-dot"></span>':''}</span>
-    <span><span class="lvl ${levelClass(lv)}">${levelLabel(lv)}</span></span>
+    <span class="pd-badge" data-pd="${o.id}">${prodBadge(o.id)}</span>
     <span class="cell-date ${dc}">${fmtDate(o.date)}</span>
     <span>
       <select class="step-sel ${STEP_COLORS[o.step]||''}" onchange="updateStep('${o.id}',this)" title="เปลี่ยนขั้นตอน">
@@ -3033,6 +3036,10 @@ async function wasteSave(id){
   catch(e){ if(btn){ btn.disabled=false; btn.textContent='💾 บันทึกของเสีย'; } showToast('❌ บันทึกไม่ได้: '+e.message); }
 }
 
+// ── ป้าย "ผลิตเสร็จ" ข้างชื่อลูกค้า ──
+function prodBadge(id){ let d=''; try{ d=stockSettings['done_'+id]; }catch(e){} return d?`<span class="pd-tag" title="ผลิตเสร็จ ${esc(d)}">✅ เสร็จแล้ว</span>`:'<span class="pd-none">—</span>'; }
+function refreshProdBadges(){ document.querySelectorAll('.pd-badge[data-pd]').forEach(e=>{ e.innerHTML=prodBadge(e.dataset.pd); }); }
+
 // ── ผลิตเสร็จ = ล็อกวัสดุของออเดอร์ (เก็บในชีต สต๊อกตั้งค่า: done_<รหัส>) ──
 async function matDone(id){
   const el=document.getElementById('mat-'+id), o=[...allOrders,...doneOrders].find(x=>x.id===id); if(!el||!o) return;
@@ -3046,7 +3053,7 @@ async function matDone(id){
   try{
     const j=await scriptPost({action:'setStockSetting',key:'done_'+id,value:stamp});
     if(j&&j.ok===false) throw new Error(j.msg||'บันทึกไม่สำเร็จ');
-    stockSettings['done_'+id]=stamp; renderMat(id,true); showToast('🔒 '+id+' ผลิตเสร็จ ล็อกวัสดุแล้ว');
+    stockSettings['done_'+id]=stamp; renderMat(id,true); refreshProdBadges(); showToast('🔒 '+id+' ผลิตเสร็จ ล็อกวัสดุแล้ว');
   }catch(e){ if(btn){ btn.disabled=false; btn.textContent='✅ ผลิตเสร็จ'; } showToast('❌ บันทึกไม่ได้: '+e.message); }
 }
 async function matUnlock(id){
@@ -3054,7 +3061,7 @@ async function matUnlock(id){
   try{
     const j=await scriptPost({action:'setStockSetting',key:'done_'+id,value:''});
     if(j&&j.ok===false) throw new Error(j.msg||'บันทึกไม่สำเร็จ');
-    delete stockSettings['done_'+id]; renderMat(id,true); showToast('🔓 ปลดล็อก '+id+' แล้ว');
+    delete stockSettings['done_'+id]; renderMat(id,true); refreshProdBadges(); showToast('🔓 ปลดล็อก '+id+' แล้ว');
   }catch(e){ showToast('❌ ปลดล็อกไม่ได้: '+e.message); }
 }
 
@@ -4042,6 +4049,7 @@ function renderStockWaste(){
 function renderStockAll(){
   if(!stockLoaded) return;
   computeStock();
+  refreshProdBadges();
   renderStockAlert();
   refreshBoxBars();
   if(document.getElementById('page-stock').classList.contains('active')) renderStockPage();
